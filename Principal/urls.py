@@ -6,6 +6,10 @@ from Administracion import views as admin_views
 
 urlpatterns = [
     path('', principal_views.index, name='index'),
+    path("check-guess/", principal_views.check_guess, name="check_guess"),
+    path("nuevo/", principal_views.nuevo_personaje, name="nuevo_personaje"),
+    path("buscar/", principal_views.buscar_nombres, name="buscar_nombres"),
+
 ]
 
 

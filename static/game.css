@@ -1,0 +1,118 @@
+/* ===== Fondo ===== */
+.db-bg { position: relative; min-height: 100vh; }
+.bg-image {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background: rgba(0,0,0,.65);
+  backdrop-filter: blur(2px);
+}
+
+/* ===== Tarjetas / Contenedores ===== */
+.card {
+  position: relative;
+  background: rgba(22, 24, 31, 0.78);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.card--warn {
+  background: rgba(127, 29, 29, .75);
+  border-color: rgba(248, 113, 113, .35);
+}
+
+.hud-pill{
+  background: rgba(0,0,0,.45);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: .75rem;
+  padding: .35rem .75rem;
+}
+
+/* ===== Inputs / Botones ===== */
+.input{
+  background: rgba(17, 24, 39, .8);
+  border: 1px solid rgba(148,163,184,.2);
+  color:#e5e7eb;
+  padding:.9rem 1rem; border-radius: .9rem;
+  outline: none;
+}
+.input:focus{ box-shadow: 0 0 0 3px rgba(249,115,22,.35); border-color: rgba(249,115,22,.5); }
+
+.btn{ border-radius: .9rem; padding:.9rem 1.1rem; font-weight:600; transition: .2s ease; }
+.btn--primary{ background: linear-gradient(90deg,#f97316,#ef4444); }
+.btn--primary:hover{ filter: brightness(1.1); }
+.btn--ghost{ background: rgba(31,41,55,.6); border:1px solid rgba(148,163,184,.2); }
+.btn--ghost:hover{ background: rgba(31,41,55,.8); }
+.btn--success{ box-shadow: 0 0 0 3px rgba(34,197,94,.35) inset; }
+
+/* ===== Sugerencias ===== */
+.suggest{
+  margin-top:.75rem; border-radius:.75rem; overflow:hidden;
+  border:1px solid rgba(148,163,184,.25); background: rgba(17,24,39,.95);
+  max-height: 260px; overflow-y: auto;
+}
+.suggest li{ padding:.5rem 1rem; cursor:pointer; }
+.suggest li:hover{ background: rgba(55,65,81,.6); }
+
+/* ===== Intentos (historial) ===== */
+.row{
+  display:grid; grid-template-columns: 60px repeat(5, 1fr);
+  gap:.5rem; align-items:center;
+  background: rgba(31, 41, 55, .7);
+  border:1px solid rgba(148,163,184,.2);
+  border-radius: .9rem; padding:.5rem .6rem;
+}
+.cell{ display:flex; align-items:center; justify-content:center; }
+
+/* Chips de feedback */
+.chip{
+  display:inline-block; padding:.35rem .65rem; border-radius:.7rem;
+  font-weight:600; font-size:.9rem; color:#fff;
+}
+.chip--ok{ background: rgba(22,163,74,.9); }     /* verde  */
+.chip--hint{ background: rgba(249,115,22,.9); }  /* naranja (por si luego lo usas) */
+.chip--miss{ background: rgba(239,68,68,.9); }   /* rojo   */
+
+/* ===== Misterioso: revelado progresivo ===== */
+.label{
+  font-size:.75rem; text-transform:uppercase; letter-spacing:.06em;
+  color:#9ca3af; margin-bottom:.25rem;
+}
+.reveal-chip{
+  background: rgba(31,41,55,.9);
+  border: 1px dashed rgba(148,163,184,.35);
+  border-radius:.7rem; padding:.5rem .75rem; color:#cbd5e1;
+}
+.revealed{
+  border-style: solid; border-color: rgba(249,115,22,.6);
+  background: linear-gradient(90deg, rgba(249,115,22,.25), rgba(239,68,68,.18));
+  color:#fff;
+  transition: all .25s ease;
+}
+.winner{
+  box-shadow: 0 0 0 3px rgba(249,115,22,.35), 0 0 18px rgba(249,115,22,.35);
+  border-radius:.6rem;
+}
+
+/* Encabezado de la tabla de intentos */
+.attempts-head{
+  display: grid;
+  grid-template-columns: 60px repeat(5, 1fr); /* igual que .row */
+  gap: .5rem;
+  padding: .35rem .6rem .6rem;
+  margin-bottom: .5rem;
+  color: #cbd5e1;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  border-bottom: 1px solid rgba(148,163,184,.18);
+}
+
+.attempts-head > div{
+  text-align: center;
+  opacity: .85;
+}
