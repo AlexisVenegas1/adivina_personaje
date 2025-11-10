@@ -1,0 +1,341 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragon Ball • Adivina el Personaje</title>
+
+  <!-- Tailwind (prototipo) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tu CSS externo -->
+  <link rel="stylesheet" href="{% static 'Style.css' %}">
+</head>
+<body class="bg-neutral-950 text-neutral-100">
+  <!-- Hero -->
+  <div class="bg-hero min-h-screen w-full flex items-start md:items-center justify-center p-4 md:p-10">
+    <main class="glass w-full max-w-6xl rounded-2xl shadow-2xl p-4 md:p-8">
+      <!-- Header -->
+      <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 class="title text-4xl md:text-5xl tracking-wide">DRAGON BALL</h1>
+          <p class="text-sm text-neutral-300">Adivina el personaje</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch gap-3 w-full md:w-auto">
+          <div class="grid grid-cols-3 gap-3 flex-1">
+            <div class="glass rounded-xl px-4 py-3 text-center">
+              <div class="text-neutral-300 text-xs">Racha</div>
+              <div class="text-xl font-semibold">0</div>
+            </div>
+            <div class="glass rounded-xl px-4 py-3 text-center">
+              <div class="text-neutral-300 text-xs">Intentos</div>
+              <div id="tries" class="text-xl font-semibold">0</div>
+            </div>
+            <div class="glass rounded-xl px-4 py-3 text-center">
+              <div class="text-neutral-300 text-xs">Ayuda</div>
+              <button id="helpBtn" class="text-xl font-semibold">?</button>
+            </div>
+          </div>
+
+          <button id="resetBtn"
+                  class="rounded-xl px-5 py-3 bg-neutral-200/10 hover:bg-neutral-200/20 border border-neutral-500/40 transition font-semibold">
+            Nuevo personaje
+          </button>
+        </div>
+      </header>
+
+      <!-- Buscador -->
+      <section class="mt-6">
+        <div class="flex items-stretch gap-2">
+          <div class="relative flex-1">
+            <input id="search" type="text" autocomplete="off"
+                   placeholder="Ingresa un nombre (ej: Goku, Piccolo, Bulma)"
+                   class="w-full rounded-xl bg-neutral-900/70 border border-neutral-700/60 focus:outline-none focus:ring-2 focus:ring-orange-500/60 px-4 py-3" />
+            <ul id="suggestions" class="absolute z-10 left-0 right-0 mt-1 hidden max-h-64 overflow-auto rounded-xl bg-neutral-900/95 border border-neutral-700/60"></ul>
+          </div>
+          <button id="guessBtn" class="rounded-xl px-5 py-3 bg-orange-600 hover:bg-orange-500 active:scale-[.99] transition font-semibold">
+            Probar
+          </button>
+        </div>
+        <p class="text-xs text-neutral-300 mt-2">Escribe para ver sugerencias. Elige una y pulsa <span class="font-semibold">Probar</span>.</p>
+      </section>
+
+      <!-- Intentos (tablero) -->
+      <section class="mt-4">
+        <div class="text-sm text-neutral-300 mb-2">Intentos</div>
+        <div id="history"></div>
+      </section>
+
+      <!-- Tarjetas actuales -->
+      <section class="mt-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Personaje</div>
+            <div class="flex items-center gap-4 mt-3">
+              <!-- Imagen del personaje -->
+              <img id="attr-image"
+                   src="{% static 'dragonball/placeholder.png' %}"
+                   alt="Imagen"
+                   class="w-16 h-16 rounded-xl object-cover bg-neutral-800/80">
+              <div>
+                <div id="attr-name" class="text-lg font-semibold">—</div>
+                <div id="attr-species" class="text-xs text-neutral-300">—</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Género</div>
+            <div id="attr-gender" class="mt-3"><span class="px-3 py-1 rounded-lg text-sm inline-block tag-miss">—</span></div>
+          </article>
+
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Altura</div>
+            <div id="attr-height" class="mt-3"><span class="px-3 py-1 rounded-lg text-sm inline-block tag-miss">—</span></div>
+          </article>
+
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Origen</div>
+            <div id="attr-origin" class="mt-3"><span class="px-3 py-1 rounded-lg text-sm inline-block tag-miss">—</span></div>
+          </article>
+
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Residencia</div>
+            <div id="attr-res" class="mt-3"><span class="px-3 py-1 rounded-lg text-sm inline-block tag-miss">—</span></div>
+          </article>
+
+          <article class="glass rounded-2xl p-4">
+            <div class="text-sm text-neutral-300">Afiliación</div>
+            <div id="attr-team" class="mt-3"><span class="px-3 py-1 rounded-lg text-sm inline-block tag-miss">—</span></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="mt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div class="text-xs text-neutral-400">Prototipo • Hecho para Django • v5</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /* ===== URLs ===== */
+    const URL_SUGGEST = "{% url 'principal-api-suggest' %}";
+    const URL_GUESS   = "{% url 'principal-api-guess' %}";
+    const URL_RESET   = "{% url 'principal-api-reset' %}";
+    const STATIC_URL  = "{% static '' %}";
+    const PLACEHOLDER = STATIC_URL + "dragonball/placeholder.png";
+
+
+    /* ===== Refs ===== */
+    const $ = (q)=>document.querySelector(q);
+    const search   = $('#search');
+    const suggest  = $('#suggestions');
+    const guessBtn = $('#guessBtn');
+    const resetBtn = $('#resetBtn');
+    const triesEl  = $('#tries');
+    const historyEl= $('#history');
+
+    const aName   = $('#attr-name');
+    const aSpecies= $('#attr-species');
+    const aGender = $('#attr-gender');
+    const aHeight = $('#attr-height');
+    const aOrigin = $('#attr-origin');
+    const aRes    = $('#attr-res');
+    const aTeam   = $('#attr-team');
+
+    let tries = 0;
+
+    /* ===== i18n ===== */
+    const TRANSLATE = {
+      gender:  { 'Male':'Masculino','Female':'Femenino','Other':'Otro' },
+      species: { 'Hybrid':'Híbrido','Human':'Humano','Namekian':'Namekiano','Saiyan':'Saiyajin','Android':'Androide' }
+    };
+    const t = (k, v) => (TRANSLATE[k] && TRANSLATE[k][v]) ? TRANSLATE[k][v] : v;
+
+    /* ===== chips/helpers ===== */
+    const stateClass = s => s==='ok' ? 'tag-ok' : s==='hint' ? 'tag-hint' : 'tag-miss';
+    const renderAttr = (el, value, state='miss') => {
+      el.innerHTML = `<span class="px-3 py-1 rounded-lg text-sm inline-block ${stateClass(state)}">${value ?? '—'}</span>`;
+    };
+    const fmtAltura = (h) => (h?.value != null) ? `${h.value} cm` : '—';
+
+    /* ===== Historial (tablero) ===== */
+    let historyReady = false;
+    function ensureHistoryContainers(){
+      if (historyReady) return;
+      historyEl.innerHTML = `
+        <div class="attempt-container" id="attempt-container">
+          <div class="attempt-header">
+            <div class="cell">Imagen</div>
+            <div class="cell">Nombre</div>
+            <div class="cell">Género</div>
+            <div class="cell">Especie</div>
+            <div class="cell">Altura</div>
+            <div class="cell">Origen</div>
+            <div class="cell">Residencia</div>
+            <div class="cell">Afiliación</div>
+          </div>
+          <div id="attempt-items" class="attempt-list"></div>
+        </div>`;
+      historyReady = true;
+    }
+    function prependAttemptRow(html){
+      ensureHistoryContainers();
+      document.getElementById('attempt-items').insertAdjacentHTML('afterbegin', html);
+    }
+    function addHistoryEntryFromResult(result){
+      const okAll = !!result.is_correct;
+      const s = (key) => okAll ? 'ok' : (result[key]?.state || 'miss');
+      const imgSrc = STATIC_URL + (result.image || 'dragonball/placeholder.png');
+
+      const html = `
+        <div class="attempt-row">
+          <div class="cell img"><img src="${imgSrc}" alt="${result.name}"></div>
+          <div class="cell ${stateClass(okAll?'ok':'miss')}">${result.name}</div>
+          <div class="cell ${stateClass(s('gender'))}">${t('gender',  result.gender?.value) ?? '—'}</div>
+          <div class="cell ${stateClass(s('species'))}">${t('species', result.species?.value) ?? '—'}</div>
+          <div class="cell ${stateClass(s('height'))}">${fmtAltura(result.height)}</div>
+          <div class="cell ${stateClass(s('origin'))}">${result.origin?.value ?? '—'}</div>
+          <div class="cell ${stateClass(s('residence'))}">${result.residence?.value ?? '—'}</div>
+          <div class="cell ${stateClass(s('team'))}">${result.team?.value ?? '—'}</div>
+        </div>`;
+      prependAttemptRow(html);
+    }
+    function addHistoryNotFound(name){
+      const imgSrc = STATIC_URL + 'dragonball/placeholder.png';
+      const html = `
+        <div class="attempt-row">
+          <div class="cell img"><img src="${imgSrc}" alt="${name}"></div>
+          <div class="cell tag-miss">${name}</div>
+          <div class="cell tag-miss">—</div>
+          <div class="cell tag-miss">—</div>
+          <div class="cell tag-miss">—</div>
+          <div class="cell tag-miss">No encontrado</div>
+          <div class="cell tag-miss">—</div>
+          <div class="cell tag-miss">—</div>
+        </div>`;
+      prependAttemptRow(html);
+    }
+
+    /* ===== UI base ===== */
+    function clearUI(){
+      tries = 0; triesEl.textContent = '0';
+      search.value = '';
+      suggest.classList.add('hidden'); suggest.innerHTML = '';
+      document.getElementById('attr-image').src = "{% static 'dragonball/placeholder.png' %}";
+      aName.textContent = '—';
+      aSpecies.textContent = '—';
+      renderAttr(aGender, '—', 'miss');
+      renderAttr(aHeight, '—', 'miss');
+      renderAttr(aOrigin, '—', 'miss');
+      renderAttr(aRes, '—', 'miss');
+      renderAttr(aTeam, '—', 'miss');
+      guessBtn.disabled = false;
+      guessBtn.textContent = 'Probar';
+      guessBtn.classList.remove('opacity-80');
+      historyReady = false;
+      ensureHistoryContainers();
+    }
+
+    /* ===== Backend ===== */
+    async function fetchSuggest(term){
+      const res = await fetch(`${URL_SUGGEST}?q=${encodeURIComponent(term)}`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.results || [];
+    }
+    async function sendGuess(name){
+      const res = await fetch(URL_GUESS, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      return { ok: res.ok, data };
+    }
+    async function postReset(){
+      const res = await fetch(URL_RESET, { method: 'POST' });
+      let data = {};
+      try { data = await res.json(); } catch(_) {}
+      return { ok: res.ok, data };
+    }
+
+    /* ===== Sugerencias ===== */
+    function updateSuggestionsList(items){
+      suggest.innerHTML = items.map(h => `<li data-id="${h.id}" class="px-3 py-2 hover:bg-neutral-800/70 cursor-pointer">${h.name}</li>`).join('');
+      suggest.classList.toggle('hidden', items.length===0);
+    }
+    search.addEventListener('input', async (e)=>{
+      const term = e.target.value.trim();
+      if (!term) { suggest.classList.add('hidden'); return; }
+      const items = await fetchSuggest(term);
+      updateSuggestionsList(items);
+    });
+    suggest.addEventListener('click', (e)=>{
+      const li = e.target.closest('li[data-id]');
+      if (!li) return;
+      search.value = li.textContent.trim();
+      suggest.classList.add('hidden');
+    });
+
+    /* ===== Probar ===== */
+    guessBtn.addEventListener('click', async ()=>{
+      const name = search.value.trim();
+      if (!name) return;
+
+      tries += 1; 
+      triesEl.textContent = String(tries);
+
+      const { ok, data } = await sendGuess(name);
+      if (!ok && data?.exists === false) { addHistoryNotFound(name); return; }
+
+      showCardFromResult(data);
+      addHistoryEntryFromResult(data);
+
+      if (data.is_correct) {
+        guessBtn.textContent = '¡Acertaste!';
+        guessBtn.disabled = true;
+        guessBtn.classList.add('opacity-80');
+      }
+    });
+    search.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ guessBtn.click(); }});
+
+    /* ===== Ayuda & Reset ===== */
+    document.getElementById('helpBtn').addEventListener('click', ()=>{
+      alert('Pistas rápidas:\n• Verde = correcto.\n• Amarillo = cerca.\n• Gris = incorrecto.');
+    });
+    resetBtn.addEventListener('click', async ()=>{ const { ok } = await postReset(); if (ok) clearUI(); });
+    window.addEventListener('load', async ()=>{ const { ok } = await postReset(); if (ok) clearUI(); });
+
+    /* ===== Tarjetas actuales ===== */
+    function showCardFromResult(result) {
+      // Imagen de la tarjeta
+      const img = document.getElementById('attr-image');
+      img.src = STATIC_URL + (result.image || 'dragonball/placeholder.png');
+      img.alt = result.name || 'Personaje';
+
+      // Texto y chips
+      aName.textContent    = result.name || '—';
+      aSpecies.textContent = t('species', result.species?.value) || '—';
+      renderAttr(aGender,  t('gender', result.gender?.value), result.gender?.state);
+      renderAttr(aHeight,  (result.height?.value != null ? result.height.value+' cm' : '—'), result.height?.state);
+      renderAttr(aOrigin,  result.origin?.value,     result.origin?.state);
+      renderAttr(aRes,     result.residence?.value,  result.residence?.state);
+      renderAttr(aTeam,    result.team?.value,       result.team?.state);
+    }
+
+    function setImg(el, relativePath){
+  el.onerror = () => { el.onerror = null; el.src = PLACEHOLDER; };
+  el.src = relativePath ? (STATIC_URL + relativePath) : PLACEHOLDER;
+}
+  </script>
+</body>
+</html>
