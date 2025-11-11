@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Web de Adivinanzas – Juegos{% endblock %}</title>
+
+  <!-- Tailwind + Fuente -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS del sitio -->
+  <link rel="stylesheet" href="{% static 'site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="font-[Poppins] bg-slate-950 text-slate-100">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur border-b border-white/10">
+    <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{% url 'index' %}" class="text-orange-400 font-extrabold text-xl tracking-wide">
+        Web de Adivinanzas
+      </a>
+
+      {% url 'index' as index_url %}
+
+        <ul class="hidden md:flex items-center gap-6 text-sm">
+        <li><a href="{{ index_url }}#inicio"   class="nav-link nav-anchor">Inicio</a></li>
+        <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor">Juegos</a></li>
+        <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor">Quiénes somos</a></li>
+        <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor">Contacto</a></li>
+        </ul>
+
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#" class="btn btn-ghost cursor-not-allowed opacity-70">Iniciar sesión</a>
+        <a href="#" class="btn btn-primary cursor-not-allowed opacity-70">Crear cuenta</a>
+      </div>
+
+      <!-- Mobile -->
+      <button id="btn-menu" class="md:hidden p-2 rounded-lg bg-white/5 border border-white/10">
+        ☰
+      </button>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden border-t border-white/10">
+      <ul class="px-4 py-3 space-y-2 text-sm">
+        <li><a href="{{ index_url }}#inicio"   class="nav-link nav-anchor block py-2">Inicio</a></li>
+        <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor block py-2">Juegos</a></li>
+        <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor block py-2">Quiénes somos</a></li>
+        <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor block py-2">Contacto</a></li>
+        <li class="pt-2 border-t border-white/10">
+          <div class="flex gap-2">
+            <a href="#" class="btn btn-ghost w-full cursor-not-allowed opacity-70">Iniciar sesión</a>
+            <a href="#" class="btn btn-primary w-full cursor-not-allowed opacity-70">Crear cuenta</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mt-16 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-slate-400">
+      <p>© {% now "Y" %} Web de Adivinanzas.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Toggle menú móvil
+    const btnMenu = document.getElementById('btn-menu');
+    const mobile = document.getElementById('mobile-menu');
+    if (btnMenu && mobile) {
+      btnMenu.addEventListener('click', () => mobile.classList.toggle('hidden'));
+      mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.add('hidden')));
+    }
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

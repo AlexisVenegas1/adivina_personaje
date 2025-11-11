@@ -1,264 +1,111 @@
+{% extends "layout.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dragon Ball – Adivina el Personaje</title>
 
-  <!-- Utilidades -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
+{% block title %} Web de Adivinanzas{% endblock %}
 
-  <!-- CSS propio -->
-  <link rel="stylesheet" href="{% static 'game.css' %}">
-</head>
+{% block content %}
 
-<body class="db-bg font-[Poppins] text-gray-100">
-  <!-- Fondo -->
-  <img src="{% static 'dragonball/hero.jpg' %}" alt="bg" class="bg-image"/>
-  <div class="overlay"></div>
-
-  <div class="container mx-auto px-4 py-10 relative z-10 max-w-6xl">
-
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-      <div>
-        <h1 class="text-4xl md:text-5xl font-extrabold tracking-wide text-orange-400 drop-shadow">DRAGON BALL</h1>
-        <p class="text-gray-300">Adivina el personaje misterioso</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <div class="hud-pill">Racha: <span id="streak" class="font-semibold text-orange-300">0</span></div>
-        <div class="hud-pill">Intentos: <span id="tries" class="font-semibold text-orange-300">0</span></div>
-      </div>
-    </header>
-
-    {% if no_data %}
-      <div class="card card--warn">
-        ⚠️ La base está vacía. Inserta personajes en <b>personajes_db</b> y recarga.
-      </div>
-    {% else %}
-
-    <!-- === Personaje Misterioso (arriba) === -->
-    <section class="card border border-orange-500/40 mb-8">
-      <div class="flex items-start justify-between mb-4">
-        <h2 class="text-2xl font-bold">Personaje Misterioso</h2>
-        <span class="text-sm text-gray-400">Intenta adivinar 👇</span>
-      </div>
-
-      <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
-        <img id="myst_img" src="{% static 'dragonball/placeholder.png' %}" class="w-28 h-28 rounded-xl object-cover border border-gray-700" alt="misterioso">
-
-        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Nombre</p>
-            <div id="myst_name" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Género</p>
-            <div id="myst_genero" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Especie</p>
-            <div id="myst_especie" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Origen</p>
-            <div id="myst_origen" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Afiliación</p>
-            <div id="myst_afiliacion" class="reveal-chip">???</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Buscador -->
-    <section class="card mb-6">
-      <form id="form" autocomplete="off" class="flex gap-3">
-        {% csrf_token %}
-        <input id="input" name="guess" class="flex-1 input" placeholder="Ej: Goku, Bulma, Vegeta...">
-        <button type="submit" id="btn-try" class="btn btn--primary">Probar</button>
-        <button type="button" id="btn-new" class="btn btn--ghost">Nuevo personaje</button>
-      </form>
-      <ul id="suggest" class="suggest hidden"></ul>
-    </section>
-
-    <!-- Historial -->
-<section class="card">
-  <h3 class="text-xl font-semibold mb-3">Intentos</h3>
-
-  <!-- Fila de encabezados -->
-  <div class="attempts-head">
-    <div>Imagen</div>
-    <div>Nombre</div>
-    <div>Género</div>
-    <div>Especie</div>
-    <div>Origen</div>
-    <div>Afiliación</div>
+<!-- HERO / INICIO -->
+<section id="inicio" class="relative">
+  <img src="{% static 'dragonball/hero.jpg' %}" class="absolute inset-0 w-full h-full object-cover opacity-30" alt="">
+  <div class="relative max-w-6xl mx-auto px-4 py-20">
+    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+      Bienvenido a <span class="text-orange-400">Web de Adivinanzas</span>
+    </h1>
+    <p class="mt-4 text-lg text-slate-300 max-w-2xl">
+      Mini-sitio de juegos web. Adivina personajes, rompe récords y comparte tu racha. 
+      Más títulos se sumarán pronto, pero ya puedes probar nuestro primer juego.
+    </p>
+    <div class="mt-6 flex gap-3">
+      <a href="#juegos" class="btn btn-primary">Ver juegos</a>
+      <a href="#quienes" class="btn btn-ghost">Conocer más</a>
+    </div>
   </div>
-
-  <!-- Aquí se inyectan las filas -->
-  <div id="history" class="space-y-2"></div>
 </section>
 
-    {% endif %}
+<!-- JUEGOS -->
+<section id="juegos" class="section">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 class="section-title">Juegos</h2>
+
+    <div class="grid md:grid-cols-3 gap-6 mt-6">
+      <!-- Tarjeta Dragon Ball -->
+      <article class="card hover:translate-y-[-2px] transition">
+        <div class="aspect-square overflow-hidden rounded-xl border border-white/10">
+          <img src="{% static 'dragonball/hero.jpg' %}" class="w-full h-full object-cover" alt="Dragon Ball">
+        </div>
+        <div class="mt-4">
+          <h3 class="text-xl font-bold">Dragon Ball</h3>
+          <p class="text-sm text-slate-400 mt-1">
+            Adivina el personaje misterioso de Dragon Ball. Compara género, especie, origen y afiliación hasta acertar.
+          </p>
+          <div class="mt-4">
+            <a href="{% url 'dragon_ball' %}" class="btn btn-primary">Ir al juego</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Placeholders para futuros juegos (opcionales) -->
+      <article class="card opacity-60 pointer-events-none">
+        <div class="aspect-square rounded-xl border border-white/10 bg-slate-800/40 grid place-content-center">
+          <span class="text-slate-500">Próximamente</span>
+        </div>
+        <div class="mt-4">
+          <h3 class="text-xl font-bold">En desarrollo</h3>
+          <p class="text-sm text-slate-400 mt-1">Más juegos se sumarán aquí.</p>
+        </div>
+      </article>
+
+      <article class="card opacity-60 pointer-events-none">
+        <div class="aspect-square rounded-xl border border-white/10 bg-slate-800/40 grid place-content-center">
+          <span class="text-slate-500">Próximamente</span>
+        </div>
+        <div class="mt-4">
+          <h3 class="text-xl font-bold">En desarrollo</h3>
+          <p class="text-sm text-slate-400 mt-1">Más juegos se sumarán aquí.</p>
+        </div>
+      </article>
+    </div>
   </div>
+</section>
 
-  <script>
-    function getCookie(n){
-      const parts = (`; ${document.cookie}`).split(`; ${n}=`);
-      if (parts.length === 2) return parts.pop().split(';').shift();
-    }
-    const CSRF = getCookie('csrftoken');
+<!-- QUIÉNES SOMOS -->
+<section id="quienes" class="section alt">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 class="section-title">Quiénes somos</h2>
+    <p class="mt-3 text-slate-300 max-w-3xl">
+      Somos un proyecto de aprendizaje y práctica full-stack. Construimos juegos sencillos con
+      <strong>Django</strong> en el backend y una capa UI moderna.
+      La idea: lanzar rápido, iterar con feedback y pasarlo bien creando.
+    </p>
+  </div>
+</section>
 
-    const form = document.getElementById('form');
-    const input = document.getElementById('input');
-    const suggest = document.getElementById('suggest');
-    const historyEl = document.getElementById('history');
-    const btnTry = document.getElementById('btn-try');
-    const btnNew = document.getElementById('btn-new');
-    const triesEl = document.getElementById('tries');
-    const streakEl = document.getElementById('streak');
+<!-- CONTACTO -->
+<section id="contacto" class="section">
+  <div class="max-w-6xl mx-auto px-4">
+    <h2 class="section-title">Contacto</h2>
+    <div class="mt-6 grid md:grid-cols-2 gap-6">
+      <form action="#" method="post" class="card">
+        <div class="grid gap-3">
+          <input type="text"  class="input" placeholder="Tu nombre">
+          <input type="email" class="input" placeholder="Tu correo">
+          <textarea rows="4" class="input" placeholder="Tu mensaje"></textarea>
+          <button class="btn btn-primary w-fit">Enviar</button>
+        </div>
+      </form>
+      <div class="card">
+        <p class="text-slate-300">
+          ¿Ideas para nuevos modos de juego? ¿Encontraste un bug?
+          Escríbenos y lo revisamos. También aceptamos PRs 😄.
+        </p>
+        <ul class="mt-4 text-slate-400 text-sm space-y-1">
+          <li>alexis.venegas@gmail.com</li>
+          <li>Repositorio: próximamente público</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-    const M = {
-      img: document.getElementById('myst_img'),
-      name: document.getElementById('myst_name'),
-      genero: document.getElementById('myst_genero'),
-      especie: document.getElementById('myst_especie'),
-      origen: document.getElementById('myst_origen'),
-      afiliacion: document.getElementById('myst_afiliacion'),
-    };
-
-    let tries = 0, streak = 0;
-    const revealed = { nombre:false, genero:false, especie:false, origen:false, afiliacion:false };
-    let target = null;
-
-    function chip(status, text){
-      const cls = status==='ok' ? 'chip chip--ok'
-               : status==='hint' ? 'chip chip--hint'
-               : 'chip chip--miss';
-      return '<span class="' + cls + '">' + (text || '—') + '</span>';
-    }
-
-    function addRow(r){
-      const img = '<img src="{% static "dragonball/placeholder.png" %}" class="w-10 h-10 rounded-lg object-cover mx-auto" alt="">';
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.innerHTML =
-        '<div class="cell">' + img + '</div>' +
-        '<div class="cell">' + chip(r.status.nombre, r.nombre) + '</div>' +
-        '<div class="cell">' + chip(r.status.genero, r.genero) + '</div>' +
-        '<div class="cell">' + chip(r.status.especie, r.especie) + '</div>' +
-        '<div class="cell">' + chip(r.status.origen, r.origen) + '</div>' +
-        '<div class="cell">' + chip(r.status.afiliacion, r.afiliacion) + '</div>';
-      historyEl.prepend(row);
-    }
-
-    function setReveal(key, value){
-      if(!revealed[key]){
-        revealed[key] = true;
-        const el = {
-          nombre:M.name, genero:M.genero, especie:M.especie, origen:M.origen, afiliacion:M.afiliacion
-        }[key];
-        if(el){
-          el.textContent = value || '—';
-          el.classList.add('revealed');
-        }
-      }
-    }
-
-    function resetUI(){
-      tries = 0; triesEl.textContent = '0';
-      Object.keys(revealed).forEach(k => revealed[k] = false);
-      [M.name,M.genero,M.especie,M.origen,M.afiliacion].forEach(el => {
-        el.textContent = '???';
-        el.classList.remove('revealed','winner');
-      });
-      M.img.src = "{% static 'dragonball/placeholder.png' %}";
-      historyEl.innerHTML = '';
-      btnTry.textContent = 'Probar';
-      btnTry.classList.remove('btn--success');
-      input.disabled = false;
-      input.value = '';
-      input.focus();
-      target = null;
-    }
-
-    let sugTimer=null;
-    input.addEventListener('input',()=>{
-      const q = input.value.trim();
-      if(sugTimer) clearTimeout(sugTimer);
-      if(!q){ suggest.classList.add('hidden'); return; }
-      sugTimer = setTimeout(async ()=>{
-        const res = await fetch("{% url 'buscar_nombres' %}?q=" + encodeURIComponent(q));
-        const data = await res.json();
-        if(!data.ok) return;
-        suggest.innerHTML = data.results.map(n => '<li data-n="'+n+'">'+n+'</li>').join('');
-        suggest.classList.remove('hidden');
-      },140);
-    });
-
-    suggest.addEventListener('click', e=>{
-      const li = e.target.closest('li');
-      if(!li) return;
-      input.value = li.dataset.n;
-      suggest.classList.add('hidden');
-      form.dispatchEvent(new Event('submit'));
-    });
-
-    form.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const guess = input.value.trim();
-      if(!guess) return;
-
-      const res = await fetch("{% url 'check_guess' %}", {
-        method:'POST',
-        headers:{
-          'X-CSRFToken': CSRF,
-          'X-Requested-With': 'XMLHttpRequest',
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({ guess })
-      });
-      const data = await res.json();
-      if(!data.ok) return;
-
-      tries += 1; triesEl.textContent = String(tries);
-      addRow(data.row);
-
-      if(!target) target = data.panel;
-
-      if(data.row.status.nombre === 'ok') setReveal('nombre', target.nombre);
-      if(data.row.status.genero === 'ok') setReveal('genero', target.genero);
-      if(data.row.status.especie === 'ok') setReveal('especie', target.especie);
-      if(data.row.status.origen === 'ok') setReveal('origen', target.origen);
-      if(data.row.status.afiliacion === 'ok') setReveal('afiliacion', target.afiliacion);
-
-      M.img.src = "{% static 'dragonball/placeholder.png' %}";
-
-      if(data.correct){
-        ['nombre','genero','especie','origen','afiliacion'].forEach(k => setReveal(k, target[k]));
-        M.name.classList.add('winner');
-        btnTry.textContent = '¡Acertaste!';
-        btnTry.classList.add('btn--success');
-        input.disabled = true;
-        streak += 1;
-        streakEl.textContent = String(streak);
-      }
-
-      input.value = '';
-    });
-
-    btnNew.addEventListener('click', async ()=>{
-      const res = await fetch("{% url 'nuevo_personaje' %}", { headers:{'X-Requested-With':'XMLHttpRequest'}});
-      const data = await res.json();
-      if(data.no_data){ location.reload(); return; }
-      resetUI();
-    });
-
-    resetUI();
-  </script>
-</body>
-</html>
+{% endblock %}

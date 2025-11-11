@@ -31,11 +31,14 @@ def _pack(p):
 
 # -------- Vistas --------
 def index(request):
+    return render(request, "index.html")
+
+def dragon_ball(request):
     objetivo = _rand_personaje()
     if not objetivo:
-        return render(request, "index.html", {"no_data": True})
+        return render(request, "dragon_ball.html", {"no_data": True})
     request.session["answer_id"] = objetivo.id
-    return render(request, "index.html", {
+    return render(request, "dragon_ball.html", {
         "no_data": False,
         "len_nombre": len(objetivo.nombre),
     })

@@ -1,0 +1,45 @@
+/* Scroll suave entre secciones */
+html { scroll-behavior: smooth; }
+
+/* Utilidades comunes */
+.section { padding: 4rem 0; }
+.section.alt { background: rgba(2,6,23,.35); border-top: 1px solid rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.05); }
+.section-title { font-size: 1.6rem; font-weight: 800; letter-spacing: .02em; }
+
+/* Tarjetas y botones base (complemento a Tailwind) */
+.card {
+  background: rgba(15,23,42,.6);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 6px 28px rgba(0,0,0,.35);
+}
+
+.btn { border-radius: .75rem; padding: .7rem 1rem; font-weight: 700; }
+.btn-primary { background: linear-gradient(90deg,#f97316,#ef4444); color: #fff; }
+.btn-ghost { background: rgba(255,255,255,.06); color:#e5e7eb; border:1px solid rgba(255,255,255,.1); }
+.btn:hover { filter: brightness(1.05); }
+
+.input{
+  background: rgba(2,6,23,.7);
+  border: 1px solid rgba(148,163,184,.25);
+  border-radius: .75rem;
+  padding: .7rem .9rem;
+  outline: none; color:#e5e7eb;
+}
+.input:focus{ box-shadow: 0 0 0 3px rgba(249,115,22,.35); border-color: rgba(249,115,22,.5); }
+
+/* Links nav */
+.nav-link { color:#cbd5e1; }
+.nav-link:hover { color:#fff; }
+
+/* HUD pill */
+.hud-pill{
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: .6rem;
+  padding: .35rem .6rem;
+}
+
+/* Fondo general opcional (si no usas hero en esta página) */
+/* body { background-image: radial-gradient(ellipse at top, #0b1220, #020617 60%); } */
