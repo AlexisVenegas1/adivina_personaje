@@ -10,6 +10,9 @@ urlpatterns = [
     path("check-guess/", principal_views.check_guess, name="check_guess"),
     path("nuevo/", principal_views.nuevo_personaje, name="nuevo_personaje"),
     path("buscar/", principal_views.buscar_nombres, name="buscar_nombres"),
+    path("register/", admin_views.user_register, name="register"),
+    path("login/", admin_views.user_login, name="login"),
+    path("logout/", admin_views.user_logout, name="logout"),
 
 ]
 

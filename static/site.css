@@ -1,12 +1,12 @@
-/* Scroll suave entre secciones */
+/* Scroll suave */
 html { scroll-behavior: smooth; }
 
-/* Utilidades comunes */
+/* Secciones */
 .section { padding: 4rem 0; }
 .section.alt { background: rgba(2,6,23,.35); border-top: 1px solid rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.05); }
 .section-title { font-size: 1.6rem; font-weight: 800; letter-spacing: .02em; }
 
-/* Tarjetas y botones base (complemento a Tailwind) */
+/* Tarjeta base */
 .card {
   background: rgba(15,23,42,.6);
   border: 1px solid rgba(255,255,255,.08);
@@ -15,6 +15,7 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 6px 28px rgba(0,0,0,.35);
 }
 
+/* Botones e inputs */
 .btn { border-radius: .75rem; padding: .7rem 1rem; font-weight: 700; }
 .btn-primary { background: linear-gradient(90deg,#f97316,#ef4444); color: #fff; }
 .btn-ghost { background: rgba(255,255,255,.06); color:#e5e7eb; border:1px solid rgba(255,255,255,.1); }
@@ -27,13 +28,13 @@ html { scroll-behavior: smooth; }
   padding: .7rem .9rem;
   outline: none; color:#e5e7eb;
 }
-.input:focus{ box-shadow: 0 0 0 3px rgba(249,115,22,.35); border-color: rgba(249,115,22,.5); }
+.input::placeholder{ color:#94a3b8; opacity:.9; }
 
-/* Links nav */
+/* Links del nav */
 .nav-link { color:#cbd5e1; }
 .nav-link:hover { color:#fff; }
 
-/* HUD pill */
+/* Pills HUD (si las usas en otras páginas) */
 .hud-pill{
   background: rgba(255,255,255,.06);
   border: 1px solid rgba(255,255,255,.1);
@@ -41,5 +42,30 @@ html { scroll-behavior: smooth; }
   padding: .35rem .6rem;
 }
 
-/* Fondo general opcional (si no usas hero en esta página) */
-/* body { background-image: radial-gradient(ellipse at top, #0b1220, #020617 60%); } */
+/* Mensajes (include) */
+.msg {
+  padding: .6rem .8rem;
+  border-radius: .75rem;
+  border: 1px solid transparent;
+  font-size: .9rem;
+}
+.msg--success {
+  background: rgba(34,197,94,.14);
+  border-color: rgba(34,197,94,.35);
+  color: #bbf7d0;
+}
+.msg--error {
+  background: rgba(239,68,68,.14);
+  border-color: rgba(239,68,68,.35);
+  color: #fecaca;
+}
+.msg--warn {
+  background: rgba(245,158,11,.14);
+  border-color: rgba(245,158,11,.35);
+  color: #fde68a;
+}
+.msg--info {
+  background: rgba(59,130,246,.14);
+  border-color: rgba(59,130,246,.35);
+  color: #bfdbfe;
+}

@@ -1,0 +1,28 @@
+{# templates/includes/messages.html #}
+{% if messages %}
+  <div id="messages" class="space-y-2 transition-all duration-500">
+    {% for message in messages %}
+      <div
+        class="msg
+               {% if message.tags == 'success' %}msg--success{% elif message.tags == 'error' or message.tags == 'danger' %}msg--error
+               {% elif message.tags == 'warning' %}msg--warn{% else %}msg--info{% endif %}
+               flex items-center justify-between gap-4"
+      >
+        <span>{{ message }}</span>
+        <button class="text-sm opacity-70 hover:opacity-100 transition" onclick="this.parentElement.remove()">✕</button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    // Ocultar automáticamente los mensajes después de 4.5 segundos
+    const msgBox = document.getElementById('messages');
+    if (msgBox) {
+      setTimeout(() => {
+        msgBox.style.opacity = '0';
+        msgBox.style.transform = 'translateY(-10px)';
+        setTimeout(() => msgBox.remove(), 800);
+      }, 4500);
+    }
+  </script>
+{% endif %}

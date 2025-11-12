@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Crear cuenta – Web de Adivinanzas{% endblock %}
+
+{% block content %}
+<section class="section">
+    {% include "includes/messages.html" %}
+  <div class="max-w-md mx-auto card">
+    <h2 class="text-2xl font-bold mb-4">Crear una cuenta</h2>
+
+    <form method="post" class="grid gap-3">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <label class="text-sm text-slate-300">Nombre de usuario</label>
+      {{ form.username }}
+
+      <label class="text-sm text-slate-300 mt-2">Correo electrónico</label>
+      {{ form.email }}
+
+      <label class="text-sm text-slate-300 mt-2">Contraseña</label>
+      {{ form.password1 }}
+
+      <label class="text-sm text-slate-300 mt-2">Repite la contraseña</label>
+      {{ form.password2 }}
+
+      <div class="flex items-center gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Registrarse</button>
+        <a href="{% url 'index' %}" class="btn btn-ghost">Volver</a>
+      </div>
+    </form>
+
+    <p class="text-sm text-slate-400 mt-4">
+      ¿Ya tienes cuenta?
+      <a href="{% url 'login' %}" class="text-orange-300 underline">Inicia sesión</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

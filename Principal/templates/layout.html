@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}Web de Adivinanzas – Juegos{% endblock %}</title>
+  <title>{% block title %}Web de Adivinanzas{% endblock %}</title>
 
   <!-- Tailwind + Fuente -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,23 +18,30 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur border-b border-white/10">
-    <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <a href="{% url 'index' %}" class="text-orange-400 font-extrabold text-xl tracking-wide">
         Web de Adivinanzas
       </a>
 
       {% url 'index' as index_url %}
-
-        <ul class="hidden md:flex items-center gap-6 text-sm">
+      <ul class="hidden md:flex items-center gap-6 text-sm">
         <li><a href="{{ index_url }}#inicio"   class="nav-link nav-anchor">Inicio</a></li>
         <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor">Juegos</a></li>
         <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor">Quiénes somos</a></li>
         <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor">Contacto</a></li>
-        </ul>
+      </ul>
 
+      <!-- Zona derecha (estado + acciones) -->
       <div class="hidden md:flex items-center gap-3">
-        <a href="#" class="btn btn-ghost cursor-not-allowed opacity-70">Iniciar sesión</a>
-        <a href="#" class="btn btn-primary cursor-not-allowed opacity-70">Crear cuenta</a>
+        {% if user.is_authenticated %}
+          <span class="hud-pill text-xs md:text-sm">
+            Conectado: <span class="font-semibold text-orange-300">{{ user.username }}</span>
+          </span>
+          <a href="{% url 'logout' %}" class="btn btn-ghost">Cerrar sesión</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-ghost">Iniciar sesión</a>
+          <a href="{% url 'register' %}" class="btn btn-primary">Crear cuenta</a>
+        {% endif %}
       </div>
 
       <!-- Mobile -->
@@ -50,15 +57,28 @@
         <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor block py-2">Juegos</a></li>
         <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor block py-2">Quiénes somos</a></li>
         <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor block py-2">Contacto</a></li>
+
         <li class="pt-2 border-t border-white/10">
-          <div class="flex gap-2">
-            <a href="#" class="btn btn-ghost w-full cursor-not-allowed opacity-70">Iniciar sesión</a>
-            <a href="#" class="btn btn-primary w-full cursor-not-allowed opacity-70">Crear cuenta</a>
-          </div>
+          {% if user.is_authenticated %}
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-slate-300 text-xs">Conectado: <b class="text-orange-300">{{ user.username }}</b></span>
+            </div>
+            <a href="{% url 'logout' %}" class="btn btn-ghost w-full">Cerrar sesión</a>
+          {% else %}
+            <div class="flex gap-2">
+              <a href="{% url 'login' %}" class="btn btn-ghost w-full">Iniciar sesión</a>
+              <a href="{% url 'register' %}" class="btn btn-primary w-full">Crear cuenta</a>
+            </div>
+          {% endif %}
         </li>
       </ul>
     </div>
   </header>
+
+  <!-- Mensajes globales -->
+  <div class="max-w-6xl mx-auto px-4 mt-4 flash-container">
+    {% include "includes/messages.html" %}
+  </div>
 
   <main>
     {% block content %}{% endblock %}
@@ -66,7 +86,7 @@
 
   <footer class="mt-16 border-t border-white/10">
     <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-slate-400">
-      <p>© {% now "Y" %} Web de Adivinanzas.</p>
+      <p>© {% now "Y" %} Web de Adivinanzas. Hecho con ❤️ y mucha energía saiyajin.</p>
     </div>
   </footer>
 
@@ -78,7 +98,27 @@
       btnMenu.addEventListener('click', () => mobile.classList.toggle('hidden'));
       mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.add('hidden')));
     }
+
+    // Navegación a anclas: si estamos en el index, scrollea; si no, navega.
+    const homePath = "{% url 'index' %}";
+    document.querySelectorAll('a.nav-anchor').forEach(a => {
+      a.addEventListener('click', (e) => {
+        try {
+          const url = new URL(a.href, window.location.origin);
+          const hash = url.hash;
+          const onHome = window.location.pathname === homePath || window.location.pathname === homePath + '/';
+          if (onHome && hash) {
+            const el = document.querySelector(hash);
+            if (el) {
+              e.preventDefault();
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        } catch(_) {}
+      });
+    });
   </script>
+
   {% block extra_js %}{% endblock %}
 </body>
 </html>
