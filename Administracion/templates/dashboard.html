@@ -1,0 +1,91 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Panel de administración – Web de Adivinanzas{% endblock %}
+
+{% block content %}
+
+<section class="section">
+  <div class="max-w-6xl mx-auto px-4">
+
+    <!-- Encabezado del panel -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight">
+          Panel de administración
+        </h1>
+        <p class="text-slate-400 text-sm mt-1">
+          Administra usuarios, juegos y métricas de la Web de Adivinanzas.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-end">
+        <a href="{% url 'index' %}" class="btn btn-ghost text-sm">Ir al inicio</a>
+
+      </div>
+    </div>
+
+    <!-- Tarjetas principales -->
+    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+
+      <!-- Gestión de usuarios -->
+      <article class="card flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-bold mb-2">Gestión de usuarios</h2>
+          <p class="text-sm text-slate-400 mb-4">
+            Revisa y administra los usuarios registrados. 
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <a href="#" class="btn btn-primary text-sm">ENTRAR</a>
+        </div>
+      </article>
+
+      <!-- Gestión de juegos / personajes -->
+      <article class="card flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-bold mb-2">CRUD Dragon ball</h2>
+          <p class="text-sm text-slate-400 mb-4">
+            Administra las los personajes disponibles de Dragon Ball,
+            Aquí podrás añadir, editar o borrar personajes.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <a href="{% url 'crud_ver_db' %}" class="btn btn-primary text-sm">Personajes</a>
+        </div>
+      </article>
+
+      <!-- Métricas y reportes -->
+      <article class="card flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-bold mb-2">Métricas y reportes</h2>
+          <p class="text-sm text-slate-400 mb-4">
+            Visualiza métricas como número de usuarios, juegos más usados, 
+            rachas máximas y otras estadísticas de la Web de Adivinanzas.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <a href="#" class="btn btn-primary text-sm">Ver métricas</a>
+        </div>
+      </article>
+
+      <!-- Configuración del sitio -->
+      <article class="card flex flex-col justify-between">
+        <div>
+          <h2 class="text-xl font-bold mb-2">Configuración del sitio</h2>
+          <p class="text-sm text-slate-400 mb-4">
+            Ajusta opciones globales del sitio, como textos, branding, integración 
+            con correo electrónico y opciones avanzadas.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <a href="#" class="btn btn-primary text-sm">Preferencias</a>
+          <a href="#" class="btn btn-ghost text-sm">Integraciones</a>
+        </div>
+      </article>
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}

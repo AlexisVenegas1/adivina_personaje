@@ -34,6 +34,7 @@ class Usuarios(models.Model):
 		choices=[
 			("VIP", "VIP"),
 			("NORMAL", "Normal"),
+			("ADMIN", "Administrador"),
 		],
 		default="NORMAL",
 	)

@@ -13,6 +13,11 @@ urlpatterns = [
     path("register/", admin_views.user_register, name="register"),
     path("login/", admin_views.user_login, name="login"),
     path("logout/", admin_views.user_logout, name="logout"),
+    path("dashboard/", admin_views.dashboard_admin, name="dashboard_admin"),
+    path("crud_ver_db/", admin_views.crud_db, name="crud_ver_db"),
+    path("agregar_personaje_db/", admin_views.agregar_personaje_db, name="agregar_personaje_db"),
+    path("editar_personaje_db/<int:id>/", admin_views.editar_personaje_db, name="editar_personaje_db"),
+    path("eliminar_personaje_db/<int:id>/", admin_views.eliminar_personaje_db, name="eliminar_personaje_db"),
 
 ]
 
