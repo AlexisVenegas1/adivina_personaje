@@ -1,109 +1,187 @@
 {% extends "layout.html" %}
 {% load static %}
 
-{% block title %} Web de Adivinanzas{% endblock %}
+{% block title %} {{ GLOBAL_CONFIG.titulo_web }} {% endblock %}
 
 {% block content %}
 
-<!-- HERO / INICIO -->
-<section id="inicio" class="relative">
-  <img src="{% static 'dragonball/hero.jpg' %}" class="absolute inset-0 w-full h-full object-cover opacity-30" alt="">
-  <div class="relative max-w-6xl mx-auto px-4 py-20">
-    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
-      Bienvenido a <span class="text-orange-400">{{ GLOBAL_CONFIG.titulo_web }}</span>
+<section id="inicio" class="relative min-h-[60vh] flex items-center overflow-hidden">
+  <img src="{% static 'dragonball/hero.jpg' %}" class="absolute inset-0 w-full h-full object-cover opacity-20 scale-105 animate-[pulse_10s_infinite]" alt="">
+  <div class="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-slate-950/80 to-slate-950"></div>
+  
+  <div class="relative container mx-auto px-4 text-center">
+    <div class="inline-block mb-4 px-4 py-1 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 text-sm font-bold tracking-widest uppercase">
+      Beta v1.0 Disponible
+    </div>
+    <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6 text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-slate-400 drop-shadow-lg">
+      Bienvenido a <span class="text-orange-500">{{ GLOBAL_CONFIG.titulo_web }}</span>
     </h1>
-    
-    <p class="mt-4 text-lg text-slate-300 max-w-2xl">
+    <p class="mt-4 text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
       {{ GLOBAL_CONFIG.mensaje_bienvenida }}
     </p>
-    <div class="mt-6 flex gap-3">
-      <a href="#juegos" class="btn btn-primary">Ver juegos</a>
-      <a href="#quienes" class="btn btn-ghost">Conocer más</a>
+    <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#juegos" class="btn btn-primary px-8 py-4 text-lg shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 transition-all">
+        🔥 Jugar Ahora
+      </a>
+      <a href="#quienes" class="btn btn-ghost px-8 py-4 text-lg">
+        Conocer más
+      </a>
     </div>
   </div>
 </section>
 
-<!-- JUEGOS -->
-<section id="juegos" class="section">
-  <div class="max-w-6xl mx-auto px-4">
-    <h2 class="section-title">Juegos</h2>
+<section id="juegos" class="section relative z-10">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center gap-4 mb-10">
+      <h2 class="text-3xl font-bold text-white">Juegos Disponibles</h2>
+      <div class="h-px flex-1 bg-slate-800"></div>
+    </div>
 
-    <div class="grid md:grid-cols-3 gap-6 mt-6">
-      <!-- Tarjeta Dragon Ball -->
-      <article class="card hover:translate-y-[-2px] transition">
-        <div class="aspect-square overflow-hidden rounded-xl border border-white/10">
-          <img src="{% static 'dragonball/hero.jpg' %}" class="w-full h-full object-cover" alt="Dragon Ball">
+    <div class="grid md:grid-cols-3 gap-8">
+      
+      <article class="card group hover:-translate-y-2 transition-all duration-300 border-orange-500/30 hover:border-orange-500/60 hover:shadow-[0_0_30px_rgba(249,115,22,0.15)]">
+        <div class="aspect-video overflow-hidden rounded-lg border-b border-white/5 relative">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-60 z-10"></div>
+          <img src="{% static 'dragonball/hero.jpg' %}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="Dragon Ball">
+          <span class="absolute bottom-3 left-3 z-20 bg-green-500 text-slate-950 text-xs font-bold px-2 py-1 rounded">ONLINE</span>
         </div>
-        <div class="mt-4">
-          <h3 class="text-xl font-bold">Dragon Ball</h3>
-          <p class="text-sm text-slate-400 mt-1">
-            Adivina el personaje misterioso de Dragon Ball. Compara género, especie, origen y afiliación hasta acertar.
+        <div class="p-2 mt-2">
+          <h3 class="text-2xl font-bold text-white mb-2">Dragon Ball Z/Super</h3>
+          <p class="text-slate-400 text-sm mb-6 leading-relaxed">
+            Pon a prueba tu conocimiento Saiyajin. Adivina el personaje misterioso comparando especie, origen y afiliación.
           </p>
-          <div class="mt-4">
-            <a href="{% url 'dragon_ball' %}" class="btn btn-primary">Ir al juego</a>
+          <a href="{% url 'dragon_ball' %}" class="btn btn-primary w-full justify-center">
+            Entrar al Juego
+          </a>
+        </div>
+      </article>
+
+      <article class="card opacity-50 border-dashed border-slate-700">
+        <div class="aspect-video rounded-lg bg-slate-800 flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        </div>
+        <div class="p-2 mt-2">
+          <h3 class="text-xl font-bold text-slate-500">Boku no hero academia</h3>
+          <p class="text-slate-500 text-sm mt-1">Próximamente</p>
+        </div>
+      </article>
+
+      <article class="card opacity-50 border-dashed border-slate-700">
+        <div class="aspect-video rounded-lg bg-slate-800 flex items-center justify-center relative overflow-hidden">
+          <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20"></div>
+        </div>
+        <div class="p-2 mt-2">
+          <h3 class="text-xl font-bold text-slate-500">Naruto</h3>
+          <p class="text-slate-500 text-sm mt-1">Próximamente</p>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="quienes" class="section bg-slate-900/50 border-y border-white/5">
+  <div class="container mx-auto px-4">
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Sobre el Proyecto</h2>
+      <p class="text-slate-400">
+        Más que un juego, esta es una demostración de ingeniería de software moderna, integración de pagos y pasión por el desarrollo.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="card p-8 bg-slate-800/50 hover:bg-slate-800 transition text-center group">
+        <div class="w-16 h-16 mx-auto bg-blue-500/10 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform text-blue-400 border border-blue-500/20">
+          🚀
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Innovación</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Buscamos crear experiencias interactivas rápidas y modernas, alejándonos de las trivias aburridas tradicionales.
+        </p>
+      </div>
+
+      <div class="card p-8 bg-slate-800/50 hover:bg-slate-800 transition text-center group">
+        <div class="w-16 h-16 mx-auto bg-orange-500/10 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform text-orange-400 border border-orange-500/20">
+          ⚡
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Tecnología</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Desarrollado con <strong>Django 5</strong> y <strong>Python</strong>, integrando pasarelas de pago reales y análisis de datos en tiempo real.
+        </p>
+      </div>
+
+      <div class="card p-8 bg-slate-800/50 hover:bg-slate-800 transition text-center group">
+        <div class="w-16 h-16 mx-auto bg-purple-500/10 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform text-purple-400 border border-purple-500/20">
+          🤝
+        </div>
+        <h3 class="text-xl font-bold text-white mb-2">Comunidad</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Un proyecto Open Source pensado para aprender y compartir. Tu feedback nos ayuda a mejorar cada día.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="section">
+  <div class="container mx-auto px-4">
+    <div class="grid lg:grid-cols-2 gap-12 items-start">
+      
+      <div>
+        <h2 class="text-4xl font-extrabold text-white mb-6">Hablemos</h2>
+        <p class="text-slate-400 mb-8 text-lg">
+          ¿Tienes alguna sugerencia para un nuevo personaje? ¿Encontraste un error en la Matrix? ¿O simplemente quieres saludar?
+        </p>
+        
+        <div class="space-y-6">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-orange-400 border border-slate-700">
+              📧
+            </div>
+            <div>
+              <p class="text-sm text-slate-500 font-bold uppercase">Email de soporte</p>
+              <p class="text-white font-mono">{{ GLOBAL_CONFIG.email_contacto }}</p>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center text-orange-400 border border-slate-700">
+              📍
+            </div>
+            <div>
+              <p class="text-sm text-slate-500 font-bold uppercase">Ubicación</p>
+              <p class="text-white">Santiago, Chile</p>
+            </div>
           </div>
         </div>
-      </article>
+      </div>
 
-      <!-- Placeholders para futuros juegos (opcionales) -->
-      <article class="card opacity-60 pointer-events-none">
-        <div class="aspect-square rounded-xl border border-white/10 bg-slate-800/40 grid place-content-center">
-          <span class="text-slate-500">Próximamente</span>
-        </div>
-        <div class="mt-4">
-          <h3 class="text-xl font-bold">En desarrollo</h3>
-          <p class="text-sm text-slate-400 mt-1">Más juegos se sumarán aquí.</p>
-        </div>
-      </article>
+      <form action="{% url 'contact' %}" method="post" class="card p-8 bg-gradient-to-br from-slate-900 to-slate-900/50 border-slate-700">
+        {% csrf_token %}
+        <h3 class="text-xl font-bold text-white mb-6">Envíanos un mensaje</h3>
+        
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Tu Nombre</label>
+            <input type="text" name="name" required class="input bg-slate-950 border-slate-700 focus:border-orange-500" placeholder="Ej: Goku Son">
+          </div>
+          
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Tu Correo</label>
+            <input type="email" name="email" required class="input bg-slate-950 border-slate-700 focus:border-orange-500" placeholder="nombre@correo.com">
+          </div>
+          
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Mensaje</label>
+            <textarea name="message" rows="4" required class="input bg-slate-950 border-slate-700 focus:border-orange-500 resize-none" placeholder="¿Qué tienes en mente?"></textarea>
+          </div>
 
-      <article class="card opacity-60 pointer-events-none">
-        <div class="aspect-square rounded-xl border border-white/10 bg-slate-800/40 grid place-content-center">
-          <span class="text-slate-500">Próximamente</span>
-        </div>
-        <div class="mt-4">
-          <h3 class="text-xl font-bold">En desarrollo</h3>
-          <p class="text-sm text-slate-400 mt-1">Más juegos se sumarán aquí.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- QUIÉNES SOMOS -->
-<section id="quienes" class="section alt">
-  <div class="max-w-6xl mx-auto px-4">
-    <h2 class="section-title">Quiénes somos</h2>
-    <p class="mt-3 text-slate-300 max-w-3xl">
-      Somos un proyecto de aprendizaje y práctica full-stack. Construimos juegos sencillos con
-      <strong>Django</strong> en el backend y una capa UI moderna.
-      La idea: lanzar rápido, iterar con feedback y pasarlo bien creando.
-    </p>
-  </div>
-</section>
-
-<!-- CONTACTO -->
-<section id="contacto" class="section">
-  <div class="max-w-6xl mx-auto px-4">
-    <h2 class="section-title">Contacto</h2>
-    <div class="mt-6 grid md:grid-cols-2 gap-6">
-      <form action="#" method="post" class="card">
-        <div class="grid gap-3">
-          <input type="text"  class="input" placeholder="Tu nombre">
-          <input type="email" class="input" placeholder="Tu correo">
-          <textarea rows="4" class="input" placeholder="Tu mensaje"></textarea>
-          <button class="btn btn-primary w-fit">Enviar</button>
+          <button class="btn btn-primary w-full py-3 text-lg shadow-lg">
+            Enviar Mensaje 🚀
+          </button>
         </div>
       </form>
-      <div class="card">
-        <p class="text-slate-300">
-          ¿Ideas para nuevos modos de juego? ¿Encontraste un bug?
-          Escríbenos y lo revisamos. También aceptamos PRs 😄.
-        </p>
-        <ul class="mt-4 text-slate-400 text-sm space-y-1">
-          <li>alexis.venegas@gmail.com</li>
-          <li>Repositorio: próximamente público</li>
-        </ul>
-      </div>
+
     </div>
   </div>
 </section>

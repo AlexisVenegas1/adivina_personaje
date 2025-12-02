@@ -103,31 +103,28 @@
 <script>
 document.addEventListener("DOMContentLoaded", async function() {
     
-    // Registrar el plugin de etiquetas
+    // Configuración General
     Chart.register(ChartDataLabels);
-
-    // Configuración global
     Chart.defaults.color = '#94a3b8';
     Chart.defaults.font.family = 'Poppins';
-
-    // Configuración de etiquetas por defecto (blancas y negritas)
     Chart.defaults.set('plugins.datalabels', {
         color: '#fff',
         font: { weight: 'bold', size: 14 },
-        formatter: (value) => { return value > 0 ? value : ''; } // Ocultar si es 0
+        formatter: (value) => { return value > 0 ? value : ''; } 
     });
 
     try {
+        // Carga Asíncrona de Datos
         const response = await fetch("{% url 'api_metrics_data' %}");
         const data = await response.json();
 
-        // 1. Gráfico de ROLES (Sin Admin)
+        // 1. Roles (Dona)
         new Chart(document.getElementById('chartRoles'), {
             type: 'doughnut',
             data: {
-                labels: ['VIP', 'Normal'], // <--- Quitamos Admin
+                labels: ['VIP', 'Normal'], 
                 datasets: [{
-                    data: [data.roles.vip, data.roles.normal], // <--- Solo VIP y Normal
+                    data: [data.roles.vip, data.roles.normal],
                     backgroundColor: ['#eab308', '#3b82f6'], 
                     borderWidth: 0,
                     hoverOffset: 4
@@ -139,13 +136,13 @@ document.addEventListener("DOMContentLoaded", async function() {
                 plugins: {
                     legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } },
                     title: { display: false },
-                    datalabels: { anchor: 'center' } // Centrado en la dona
+                    datalabels: { anchor: 'center' } 
                 },
                 cutout: '60%' 
             }
         });
 
-        // 2. Gráfico de ESTADO
+        // 2. Estado (Pie)
         new Chart(document.getElementById('chartStatus'), {
             type: 'pie',
             data: {
@@ -161,12 +158,12 @@ document.addEventListener("DOMContentLoaded", async function() {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } },
-                    datalabels: { anchor: 'center' } // Centrado en el pie
+                    datalabels: { anchor: 'center' }
                 }
             }
         });
 
-        // 3. Gráfico de JUEGO (Barras)
+        // 3. Juego (Barras)
         new Chart(document.getElementById('chartGame'), {
             type: 'bar',
             data: {
@@ -193,15 +190,13 @@ document.addEventListener("DOMContentLoaded", async function() {
                 plugins: {
                     legend: { display: false },
                     datalabels: {
-                        anchor: 'end', // Posición al final de la barra
-                        align: 'top',  // Arriba de la barra
-                        offset: -5,    // Ajuste fino
+                        anchor: 'end', 
+                        align: 'top',  
+                        offset: -5,    
                         font: { size: 16 }
                     }
                 },
-                layout: {
-                    padding: { top: 25 } // Espacio extra arriba para que quepa el número
-                }
+                layout: { padding: { top: 25 } }
             }
         });
 

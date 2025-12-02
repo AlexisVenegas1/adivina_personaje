@@ -5,11 +5,11 @@
 
 {% block content %}
 <section class="section">
-  <div class="container mx-auto">
+  <div class="container">
     
     {% include "includes/messages.html" %}
 
-    <div class="crud-header flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
       <div>
         <h2 class="text-3xl font-extrabold text-white">Personajes Dragon Ball</h2>
         <p class="text-slate-400 mt-1 text-sm">Gestiona el catálogo de personajes.</p>
@@ -21,68 +21,64 @@
     </div>
 
     {% if personajes_db %}
-    <div class="table-responsive">
-      <table class="table">
-        <thead>
-          <tr>
-            <th class="col-id">ID</th>
-            <th>Foto</th> 
-            <th class="font-bold text-white">Nombre</th>
-            <th>Género</th>
-            <th>Especie</th>
-            <th>Origen</th>
-            <th>Afiliación</th>
-            <th>Aparición</th>
-            <th>Pelo</th>
-            <th class="text-right">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for mas in personajes_db %}
-          <tr>
-            <td class="col-id">#{{ mas.id }}</td>
-            <td>
-              {% if mas.imagen %}
-                {% if 'personajes/' in mas.imagen.name %}
-                  <img class="img-thumb" src="{{ mas.imagen.url }}" alt="{{ mas.nombre }}">
-                {% else %}
-                  <img class="img-thumb" src="{% static mas.imagen.name %}" alt="{{ mas.nombre }}">
-                {% endif %}
-              {% else %}
-                <img class="img-thumb" src="{% static 'dragonball/placeholder.png' %}" alt="Sin imagen">
-              {% endif %}
-            </td>
-            <td class="font-bold text-white">{{ mas.nombre }}</td>
-            <td>{{ mas.genero }}</td>
-            <td>
-              <span class="badge">
-                {{ mas.especie }}
-              </span>
-            </td>
-            <td>{{ mas.origen }}</td>
-            <td>{{ mas.afiliacion }}</td>
-            
-            <td>{{ mas.primera_aparicion }}</td>
-            <td>{{ mas.color_pelo }}</td>
-            
-            <td class="text-right">
-              <div class="flex items-center justify-end gap-2">
-                 <a href="{% url 'editar_personaje_db' mas.id %}" class="btn btn-ghost btn-sm">Editar</a>
-                 <a href="{% url 'eliminar_personaje_db' mas.id %}" class="btn btn-danger btn-sm"
-                   onclick="return confirm('¿Estás seguro de que deseas eliminar a {{ mas.nombre }}?');">
-                   Eliminar
-                </a>
-              </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    
+    <div class="w-full">
+        
+        <div class="crud-header">
+            <div>ID</div>
+            <div>Foto</div>
+            <div>Nombre</div>
+            <div>Género</div>
+            <div>Especie</div>
+            <div>Origen</div>
+            <div>Afiliación</div>
+            <div>Aparición</div>
+            <div>Pelo</div>
+            <div>Acciones</div>
+        </div>
+
+        <div class="space-y-1">
+            {% for mas in personajes_db %}
+            <div class="crud-row">
+                <div class="crud-cell font-mono text-orange-400 font-bold text-xs">#{{ mas.id }}</div>
+                
+                <div class="crud-cell">
+                    {% if mas.imagen %}
+                        {% if 'personajes/' in mas.imagen.name %}
+                            <img class="img-thumb shadow-md" src="{{ mas.imagen.url }}" alt="{{ mas.nombre }}">
+                        {% else %}
+                            <img class="img-thumb shadow-md" src="{% static mas.imagen.name %}" alt="{{ mas.nombre }}">
+                        {% endif %}
+                    {% else %}
+                        <img class="img-thumb opacity-50" src="{% static 'dragonball/placeholder.png' %}" alt="Sin imagen">
+                    {% endif %}
+                </div>
+
+                <div class="crud-cell font-bold text-white text-sm truncate" title="{{ mas.nombre }}">{{ mas.nombre }}</div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.genero }}">{{ mas.genero }}</span></div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.especie }}">{{ mas.especie }}</span></div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.origen }}">{{ mas.origen }}</span></div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.afiliacion }}">{{ mas.afiliacion }}</span></div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.primera_aparicion }}">{{ mas.primera_aparicion }}</span></div>
+                <div class="crud-cell"><span class="crud-chip" title="{{ mas.color_pelo }}">{{ mas.color_pelo }}</span></div>
+                
+                <div class="crud-cell flex gap-2 justify-end">
+                    <a href="{% url 'editar_personaje_db' mas.id %}" class="btn btn-ghost btn-sm px-2 py-1 text-xs">✏️</a>
+                    <a href="{% url 'eliminar_personaje_db' mas.id %}" class="btn btn-danger btn-sm px-2 py-1 text-xs"
+                       onclick="return confirm('¿Eliminar a {{ mas.nombre }}?');">
+                       🗑️
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
     </div>
+
     {% else %}
-      <div class="card text-center py-10">
-        <p class="text-slate-400 mb-4">No hay personajes registrados en la base de datos.</p>
-        <a href="{% url 'agregar_personaje_db' %}" class="btn btn-primary">Crear personajes</a>
+      <div class="card text-center py-12 border-dashed border-slate-700 bg-slate-900/50">
+        <p class="text-slate-400 mb-4 text-lg">No hay personajes registrados en la base de datos.</p>
+        <a href="{% url 'agregar_personaje_db' %}" class="btn btn-primary">Crear el primero</a>
       </div>
     {% endif %}
 

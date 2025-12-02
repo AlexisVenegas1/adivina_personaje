@@ -1,21 +1,24 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.shortcuts import get_object_or_404
+from django.db.models import Count, Avg
 from django.contrib.auth.models import User
 from django.contrib.auth.hashers import make_password 
-from .forms import UserRegisterForm, Form_db, ConfigForm 
-from Principal.models import Usuarios, Partida, Personajes_db, ConfiguracionWeb 
-from django.db.models import Count, Avg, Sum, Q
-from .decorators import admin_required 
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+
+from .forms import UserRegisterForm, Form_db, ConfigForm 
+from Principal.models import Usuarios, Partida, Personajes_db, ConfiguracionWeb 
+from .decorators import admin_required 
 from .services import FlowService 
 import uuid 
 
-# ----------- REGISTRO -----------
+# ==========================================
+# GESTIÓN DE ACCESO (Auth)
+# ==========================================
+
 def user_register(request):
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
@@ -26,23 +29,18 @@ def user_register(request):
                 messages.success(request, f'Usuario {user.username} creado con éxito.')
                 login(request, user)
                 return redirect('index')
-            except Exception as e:
-                messages.error(request, 'Ocurrió un error al crear el usuario. Intenta nuevamente.')
+            except Exception:
+                messages.error(request, 'Error al crear usuario. Intenta nuevamente.')
         else:
-            for field, errors in form.errors.items():
-                if field == '__all__':
-                    field_name = "Error"
-                else:
-                    field_name = form.fields[field].label or field
+            # Mostramos el primer error que encontremos para no saturar
+            for _, errors in form.errors.items():
                 for error in errors:
-                    messages.error(request, f"{field_name}: {error}")
+                    messages.error(request, error)
     else:
         form = UserRegisterForm()
 
     return render(request, 'register.html', {'form': form})
 
-
-# ----------- AUTENTICACIÓN -----------
 def user_login(request):
     if request.method == 'POST':
         username = request.POST.get('username', '').strip()
@@ -51,39 +49,34 @@ def user_login(request):
         user = authenticate(request, username=username, password=password)
 
         if user is not None:
-            # Sincronizamos el usuario personalizado
-            # NOTA: Usamos make_password para guardar la clave segura en tu tabla también
+            # Sincronizamos o creamos el perfil extendido
             usuario_custom, created = Usuarios.objects.get_or_create(
                 usuario=user.username,
                 defaults={
                     'correo': user.email, 
-                    'contrasena': make_password(password), # <--- CORRECCIÓN DE SEGURIDAD
+                    'contrasena': make_password(password),
                     'rol': 'NORMAL'
                 }
             )
 
-            # Si ya existía, actualizamos la contraseña hasheada por si la cambió
+            # Actualizamos la pass en nuestra tabla por si la cambió
             if not created:
                 usuario_custom.contrasena = make_password(password)
                 usuario_custom.save()
 
-            # Validación de Baneo
+            # Candado: Si está baneado, no entra
             if not usuario_custom.activo:
-                messages.error(request, 'Tu cuenta ha sido desactivada por el administrador.')
+                messages.error(request, 'Tu cuenta ha sido desactivada por administración.')
                 return render(request, 'login.html')
 
             login(request, user)
             
-            # Guardamos datos en sesión
+            # Guardamos datos clave en sesión para acceso rápido (Avatar/Rol)
             request.session['user_avatar'] = usuario_custom.avatar
             request.session['user_rol'] = usuario_custom.rol
 
             messages.success(request, f'¡Bienvenido {user.username}!')
-
-            if usuario_custom.rol == 'ADMIN':
-                return redirect('dashboard_admin')
-            else:
-                return redirect('index')
+            return redirect('dashboard_admin') if usuario_custom.rol == 'ADMIN' else redirect('index')
         else:
             messages.error(request, 'Credenciales incorrectas.')
 
@@ -92,121 +85,12 @@ def user_login(request):
 @login_required
 def user_logout(request):
     logout(request)
-    messages.success(request, 'Sesión cerrada correctamente.')
+    messages.success(request, 'Sesión cerrada.')
     return redirect('index')
 
-# ----------- DASHBOARD ADMIN -----------
-
-@admin_required 
-def dashboard_admin(request):
-    return render(request, 'dashboard.html')
-
-# ----------- CRUD ADMINISTRACIÓN PERSONAJES -----------
-@admin_required
-def crud_db(request):
-    personajes_db = Personajes_db.objects.all()
-    return render(request, 'CRUD_ver_db.html', {'personajes_db': personajes_db})
-
-@admin_required 
-def agregar_personaje_db(request):
-    if request.method == 'POST':
-        form = Form_db(request.POST, request.FILES)  
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Personaje agregado correctamente.')
-            return redirect('crud_ver_db')  
-        else:
-            messages.error(request, 'Revisa los errores del formulario.')
-            return render(request, 'CRUD_agregar_db.html', {'form': form}) # Corregí el nombre del template aquí
-    else:
-        form = Form_db()  
-        return render(request, 'CRUD_agregar_db.html', {'form': form})
-
-@admin_required
-def editar_personaje_db(request, id):
-    instancias_personaje_db = get_object_or_404(Personajes_db, id=id)
-    if request.method == 'POST':
-        form = Form_db(request.POST, request.FILES, instance=instancias_personaje_db)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Personaje actualizado correctamente.')
-            return redirect('crud_ver_db')
-        return render(request, 'CRUD_agregar_db.html', {'form': form})
-    else:
-        form = Form_db(instance=instancias_personaje_db)
-        return render(request, 'CRUD_agregar_db.html', {'form': form})
-
-@admin_required
-def eliminar_personaje_db(request, id):
-    personaje = get_object_or_404(Personajes_db, id=id)
-    personaje.delete()
-    messages.success(request, 'Personaje eliminado correctamente.')
-    return redirect('crud_ver_db')
-
-# ----------- MÉTRICAS -----------
-@admin_required
-def dashboard_metrics(request):
-    # 1. USUARIOS
-    total_usuarios = Usuarios.objects.count()
-    vip_users = Usuarios.objects.filter(rol='VIP').count()
-    admin_users = Usuarios.objects.filter(rol='ADMIN').count()
-    normal_users = total_usuarios - (vip_users + admin_users)
-    
-    cuentas_habilitadas = Usuarios.objects.filter(activo=True).count()
-    cuentas_deshabilitadas = Usuarios.objects.filter(activo=False).count()
-    
-    # Actividad
-    usuarios_activos = Partida.objects.values('usuario').distinct().count()
-    usuarios_inactivos = total_usuarios - usuarios_activos
-
-    # 2. PARTIDAS
-    total_partidas = Partida.objects.count()
-    ganadas = Partida.objects.filter(ganada=True).count()
-    perdidas = Partida.objects.filter(ganada=False).count()
-    
-    win_rate = 0
-    if total_partidas > 0:
-        win_rate = int((ganadas / total_partidas) * 100)
-
-    # 3. TIEMPOS
-    stats_game = Partida.objects.filter(ganada=True).aggregate(
-        avg_time=Avg('tiempo_segundos'),
-        avg_tries=Avg('intentos')
-    )
-    avg_time = int(stats_game['avg_time'] or 0)
-    avg_tries = round(stats_game['avg_tries'] or 0, 1)
-
-    # --- CORRECCIÓN VISUAL: CÁLCULO DEL PORCENTAJE EN PYTHON ---
-    if total_usuarios > 0:
-        activos_percent = int((usuarios_activos / total_usuarios) * 100)
-    else:
-        activos_percent = 0
-
-    context = {
-        'total_usuarios': total_usuarios,
-        'vip_users': vip_users,
-        'normal_users': normal_users,
-        'usuarios_activos': usuarios_activos,
-        'usuarios_inactivos': usuarios_inactivos,
-        'cuentas_habilitadas': cuentas_habilitadas,
-        'cuentas_deshabilitadas': cuentas_deshabilitadas,
-        
-        'activos_percent': activos_percent, # Variable lista para el HTML
-        
-        'total_partidas': total_partidas,
-        'ganadas': ganadas,
-        'perdidas': perdidas,
-        'win_rate': win_rate,
-        
-        'avg_time': avg_time,
-        'avg_tries': avg_tries,
-    }
-    return render(request, 'dashboard_metrics.html', context)
-
-# ----------- PERFIL DE USUARIO -----------
 @login_required
 def profile_view(request):
-    # Usamos get_or_create para evitar error si el usuario custom no existe
+    # Perfil del usuario (Avatar y datos)
     usuario_custom, _ = Usuarios.objects.get_or_create(
         usuario=request.user.username,
         defaults={'correo': request.user.email}
@@ -218,11 +102,13 @@ def profile_view(request):
             usuario_custom.avatar = nuevo_avatar
             usuario_custom.save()
             request.session['user_avatar'] = nuevo_avatar
-            messages.success(request, 'Avatar actualizado correctamente.')
+            messages.success(request, 'Avatar actualizado.')
             return redirect('profile')
 
+    # Generamos la lista de avatares disponibles (1.png a 6.png)
     avatars = [f"avatars/{i}.png" for i in range(1, 7)]
     
+    # Stats personales simples
     total_partidas = Partida.objects.filter(usuario=request.user).count()
     victorias = Partida.objects.filter(usuario=request.user, ganada=True).count()
 
@@ -234,34 +120,55 @@ def profile_view(request):
     }
     return render(request, 'profile.html', context)
 
-# ----------- GESTIÓN DE USUARIOS (ADMIN) -----------
+
+# ==========================================
+# PANEL DE ADMINISTRACIÓN
+# ==========================================
+
+@admin_required 
+def dashboard_admin(request):
+    return render(request, 'dashboard.html')
+
+@admin_required
+def site_config_view(request):
+    # Configuración Singleton (ID=1 siempre)
+    config_obj, _ = ConfiguracionWeb.objects.get_or_create(id=1)
+    
+    if request.method == 'POST':
+        form = ConfigForm(request.POST, request.FILES, instance=config_obj)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Configuración guardada.")
+            return redirect('site_config')
+    else:
+        form = ConfigForm(instance=config_obj)
+    
+    return render(request, 'config_site.html', {'form': form})
+
 @admin_required
 def manage_users(request):
+    # Panel para Banear / Dar VIP
     if request.method == 'POST':
         user_id = request.POST.get('user_id')
         action = request.POST.get('action')
         
         try:
-            target_user = Usuarios.objects.get(id=user_id)
+            target = Usuarios.objects.get(id=user_id)
             
-            # --- CORRECCIÓN BUG: PROTECCIÓN DE ADMIN ---
-            if target_user.rol == 'ADMIN':
-                messages.error(request, "No puedes modificar a otro Administrador.")
+            # Protección: No tocar a otros admins
+            if target.rol == 'ADMIN':
+                messages.error(request, "No puedes modificar a un Administrador.")
             else:
                 if action == 'toggle_status':
-                    target_user.activo = not target_user.activo
-                    msg = "Usuario activado." if target_user.activo else "Usuario desactivado."
-                    target_user.save()
+                    target.activo = not target.activo
+                    msg = "Usuario activado." if target.activo else "Usuario bloqueado."
+                    target.save()
                     messages.success(request, msg)
                     
                 elif action == 'toggle_vip':
-                    if target_user.rol == 'VIP':
-                        target_user.rol = 'NORMAL'
-                        msg = "VIP removido."
-                    else:
-                        target_user.rol = 'VIP'
-                        msg = "VIP otorgado."
-                    target_user.save()
+                    target.rol = 'NORMAL' if target.rol == 'VIP' else 'VIP'
+                    msg = f"Rol cambiado a {target.rol}."
+                    target.save()
                     messages.success(request, msg)
             
         except Usuarios.DoesNotExist:
@@ -272,160 +179,183 @@ def manage_users(request):
     usuarios = Usuarios.objects.all().order_by('-id')
     return render(request, 'manage_users.html', {'usuarios': usuarios})
 
+
+# ==========================================
+# CRUD DE PERSONAJES
+# ==========================================
+
+@admin_required
+def crud_db(request):
+    personajes = Personajes_db.objects.all()
+    return render(request, 'CRUD_ver_db.html', {'personajes_db': personajes})
+
+@admin_required 
+def agregar_personaje_db(request):
+    if request.method == 'POST':
+        form = Form_db(request.POST, request.FILES)  
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Personaje creado.')
+            return redirect('crud_ver_db')  
+        else:
+            messages.error(request, 'Error en el formulario.')
+    else:
+        form = Form_db()
+    return render(request, 'CRUD_agregar_db.html', {'form': form})
+
+@admin_required
+def editar_personaje_db(request, id):
+    personaje = get_object_or_404(Personajes_db, id=id)
+    if request.method == 'POST':
+        form = Form_db(request.POST, request.FILES, instance=personaje)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Personaje actualizado.')
+            return redirect('crud_ver_db')
+    else:
+        form = Form_db(instance=personaje)
+    return render(request, 'CRUD_agregar_db.html', {'form': form})
+
+@admin_required
+def eliminar_personaje_db(request, id):
+    personaje = get_object_or_404(Personajes_db, id=id)
+    personaje.delete()
+    messages.success(request, 'Personaje eliminado.')
+    return redirect('crud_ver_db')
+
+
+# ==========================================
+# MÉTRICAS Y ANALÍTICA
+# ==========================================
+
+@admin_required
+def dashboard_metrics(request):
+    # Calculamos totales básicos para las tarjetas KPI
+    total_users = Usuarios.objects.count()
+    total_games = Partida.objects.count()
+    
+    # Win Rate Global
+    ganadas = Partida.objects.filter(ganada=True).count()
+    win_rate = int((ganadas / total_games) * 100) if total_games > 0 else 0
+
+    # Tiempos promedio (solo de victorias)
+    stats = Partida.objects.filter(ganada=True).aggregate(
+        avg_time=Avg('tiempo_segundos'),
+        avg_tries=Avg('intentos')
+    )
+    
+    context = {
+        'total_usuarios': total_users,
+        'total_partidas': total_games,
+        'win_rate': win_rate,
+        'avg_time': int(stats['avg_time'] or 0),
+        'avg_tries': round(stats['avg_tries'] or 0, 1),
+        
+        # Datos necesarios para el render inicial del gráfico
+        'usuarios_activos': Partida.objects.values('usuario').distinct().count(),
+        'usuarios_inactivos': total_users - Partida.objects.values('usuario').distinct().count(),
+    }
+    return render(request, 'dashboard_metrics.html', context)
+
 @admin_required
 def api_metrics_data(request):
-    """
-    Vista oculta que entrega los datos crudos para los gráficos.
-    """
-    # 1. USUARIOS
-    total_usuarios = Usuarios.objects.count()
-    vip_users = Usuarios.objects.filter(rol='VIP').count()
-    admin_users = Usuarios.objects.filter(rol='ADMIN').count()
-    normal_users = total_usuarios - (vip_users + admin_users)
+    """ API JSON para alimentar los gráficos Chart.js sin ensuciar el HTML """
     
-    cuentas_habilitadas = Usuarios.objects.filter(activo=True).count()
-    cuentas_deshabilitadas = Usuarios.objects.filter(activo=False).count()
+    # Conteo de Roles
+    vip = Usuarios.objects.filter(rol='VIP').count()
+    admin = Usuarios.objects.filter(rol='ADMIN').count()
+    normal = Usuarios.objects.count() - (vip + admin)
     
-    # 2. PARTIDAS
+    # Estado de Cuentas
+    habilitadas = Usuarios.objects.filter(activo=True).count()
+    deshabilitadas = Usuarios.objects.filter(activo=False).count()
+    
+    # Resultados de Juego
     ganadas = Partida.objects.filter(ganada=True).count()
     perdidas = Partida.objects.filter(ganada=False).count()
 
-    # Devolvemos un JSON limpio, sin HTML de por medio
-    data = {
-        "roles": {
-            "vip": vip_users,
-            "normal": normal_users,
-            "admin": admin_users
-        },
-        "estado": {
-            "habilitadas": cuentas_habilitadas,
-            "deshabilitadas": cuentas_deshabilitadas
-        },
-        "juego": {
-            "ganadas": ganadas,
-            "perdidas": perdidas
-        }
-    }
-    return JsonResponse(data)
+    return JsonResponse({
+        "roles": {"vip": vip, "normal": normal, "admin": admin},
+        "estado": {"habilitadas": habilitadas, "deshabilitadas": deshabilitadas},
+        "juego": {"ganadas": ganadas, "perdidas": perdidas}
+    })
 
-# ----------- PAGO VIP CON FLOW -----------
+
+# ==========================================
+# PASARELA DE PAGOS (Flow)
+# ==========================================
+
 @login_required
 def iniciar_pago_vip(request):
-    """
-    Crea la orden.
-    ESTRATEGIA BLINDADA: Metemos el usuario dentro del ID de la orden.
-    Formato: "USERNAME-UUID"
-    """
-    # Generamos un ID único corto
-    unique_hash = str(uuid.uuid4())[:8]
+    """ Crea la orden en Flow usando la estrategia 'Caballo de Troya' para el usuario """
     
-    # CABALLO DE TROYA: "Usuario-Hash" (ej: Vegeta-a1b2c3d4)
-    # Como tus usuarios son alfanuméricos (sin guiones), el guión es un separador seguro.
-    orden_id = f"{request.user.username}-{unique_hash}"
+    # ID único compuesto: "Usuario-UUID" para recuperarlo en el retorno
+    orden_id = f"{request.user.username}-{str(uuid.uuid4())[:8]}"
     
-    monto = 5000 
-    concepto = "Suscripción VIP - Web Adivinanzas"
-    email_usuario = request.user.email
-
     flow = FlowService()
-    
-    # Ya no dependemos de 'optional', usamos el orden_id modificado
     response = flow.create_order(
-        orden_id, 
-        concepto, 
-        monto, 
-        email_usuario
+        commerce_order=orden_id, 
+        subject="Suscripción VIP - Web Adivinanzas", 
+        amount=5000, 
+        email=request.user.email
     )
 
     if "url" in response and "token" in response:
-        redirect_url = f"{response['url']}?token={response['token']}"
-        return redirect(redirect_url)
+        return redirect(f"{response['url']}?token={response['token']}")
     else:
-        print("Error Flow:", response)
-        messages.error(request, "Error al conectar con la pasarela de pago.")
+        messages.error(request, "Error conectando con Webpay. Intenta más tarde.")
         return redirect('index')
 
 @csrf_exempt 
 def confirmacion_flow(request):
+    # Webhook: Flow nos avisa por detrás. En local no llega, pero en prod es vital.
     return JsonResponse({'status': 'ok'})
 
 @csrf_exempt
 def retorno_flow(request):
-    """
-    Recibe el retorno. Extrae el usuario del commerceOrder.
-    """
+    """ El usuario vuelve de Webpay. Validamos el pago y damos el VIP. """
     token = request.POST.get('token')
     flow = FlowService()
     
     try:
-        status_data = flow.get_status(token)
-        print("DEBUG FLOW:", status_data) # Para que veas que funciona
-
-        if status_data.get('status') == 2: # 2 = Pagado
+        status = flow.get_status(token)
+        
+        # Status 2 = Pagado Exitoso
+        if status.get('status') == 2:
             
-            # RECUPERAR USUARIO DEL ID DE ORDEN
-            # El ID viene como "Vegeta-a1b2c3d4"
-            commerce_order = status_data.get('commerceOrder')
-            
-            if not commerce_order or '-' not in commerce_order:
-                messages.error(request, "Error crítico: ID de orden inválido.")
-                return redirect('index')
+            # Recuperamos usuario del ID de orden
+            order_id = status.get('commerceOrder')
+            if not order_id or '-' not in order_id:
+                raise ValueError("ID de orden inválido")
 
-            # Cortamos el string en el guión para sacar el nombre
-            username_pagador = commerce_order.split('-')[0]
+            username_pagador = order_id.split('-')[0]
 
-            print(f"DEBUG: Usuario recuperado del ID: {username_pagador}")
-
-            # Actualizamos DB
-            usuario_custom, created = Usuarios.objects.get_or_create(
+            # Activamos VIP en la base de datos
+            user_custom, _ = Usuarios.objects.get_or_create(
                 usuario=username_pagador,
-                defaults={
-                    'correo': status_data.get('payer'),
-                    'rol': 'VIP',
-                    'contrasena': 'auth_placeholder'
-                }
+                defaults={'correo': status.get('payer'), 'rol': 'VIP', 'contrasena': 'auth_placeholder'}
             )
-            
-            usuario_custom.rol = 'VIP'
-            usuario_custom.save()
+            user_custom.rol = 'VIP'
+            user_custom.save()
             
             return redirect('finish_payment')
             
         else:
-            messages.error(request, "El pago no fue aprobado.")
+            messages.error(request, "Pago rechazado o anulado.")
             return redirect('index')
             
-    except Exception as e:
-        print("ERROR:", e)
-        messages.error(request, "Error técnico procesando el pago.")
+    except Exception:
+        messages.error(request, "Error técnico validando el pago.")
         return redirect('index')
 
 @login_required
 def finish_payment(request):
-    """Página final de éxito"""
+    """ Pantalla de éxito y refresco de sesión """
     try:
-        # Forzamos actualización de sesión
-        usuario_custom = Usuarios.objects.get(usuario=request.user.username)
-        request.session['user_rol'] = usuario_custom.rol
-        request.session['user_avatar'] = usuario_custom.avatar
-        request.session.modified = True # Importante para asegurar que se guarde
-        
-        messages.success(request, f"¡Felicidades {request.user.username}! Ahora eres VIP 👑")
+        u = Usuarios.objects.get(usuario=request.user.username)
+        request.session['user_rol'] = u.rol
+        request.session['user_avatar'] = u.avatar
+        messages.success(request, f"¡Felicidades {u.usuario}! Ahora eres VIP 👑")
     except:
         pass
     return redirect('index')
-
-@admin_required
-def site_config_view(request):
-    config_obj, created = ConfiguracionWeb.objects.get_or_create(id=1)
-    
-    if request.method == 'POST':
-        form = ConfigForm(request.POST, request.FILES, instance=config_obj)
-        if form.is_valid():
-            form.save()
-            messages.success(request, "Configuración actualizada correctamente.")
-            return redirect('site_config')
-    else:
-        form = ConfigForm(instance=config_obj)
-    
-    return render(request, 'config_site.html', {'form': form})
