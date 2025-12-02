@@ -7,11 +7,11 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  overflow-x: hidden; /* Previene scroll horizontal en el body */
+  overflow-x: hidden; 
 }
 
 .container {
-  max-width: 1400px; /* Un poco más ancho para que quepa el CRUD cómodo */
+  max-width: 1400px; 
   margin-left: auto;
   margin-right: auto;
   padding-left: 1rem;
@@ -119,7 +119,6 @@ body {
   text-align: center;
   border-bottom: 1px solid rgba(255,255,255,0.1);
   margin-bottom: 0.5rem;
-  /* Eliminamos min-width para evitar scroll */
 }
 
 .crud-row {
@@ -134,7 +133,6 @@ body {
   border-radius: 0.75rem;
   margin-bottom: 0.5rem;
   transition: background 0.2s;
-  /* Eliminamos min-width */
 }
 
 .crud-row:hover {
@@ -147,9 +145,8 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  overflow: hidden; /* Clave para cortar texto */
+  overflow: hidden;
 }
-
 /* Miniatura más pequeña para ahorrar espacio */
 .img-thumb {
   width: 40px;  
@@ -160,7 +157,6 @@ body {
   background-color: #020617;
 }
 
-/* Chips (Badges) que se cortan con ... si no caben */
 .crud-chip {
   background: rgba(255,255,255,0.05);
   border: 1px solid rgba(255,255,255,0.1);

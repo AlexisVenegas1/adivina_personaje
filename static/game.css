@@ -14,7 +14,7 @@
 /* 1. ESTILO DEL ENCABEZADO (Header) */
 .header-game {
   display: grid;
-  grid-template-columns: var(--game-grid-template); /* Usa la variable maestra */
+  grid-template-columns: var(--game-grid-template); 
   gap: 0.5rem;
   padding: 0.75rem;
   
