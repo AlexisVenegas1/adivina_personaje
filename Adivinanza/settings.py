@@ -29,7 +29,8 @@ SECRET_KEY = 'django-insecure-mjqcmj#-rj+n^8d_rk=zunx@nv7+i%@m#&#rwhg)!p9-6#@8f2
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
@@ -68,6 +69,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'Principal.context_processors.site_config',
             ],
         },
     },
@@ -134,3 +136,26 @@ STATICFILES_DIRS = [STATIC_DIR]
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# === CONFIGURACIÓN DE CORREO (RECUPERACIÓN DE CONTRASEÑA) ===
+
+# MODO DESARROLLO (Imprime el correo en la consola negra de abajo)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# MODO PRODUCCIÓN (Para cuando despliegues, descomenta esto y llena los datos)
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# EMAIL_HOST = 'smtp.gmail.com'
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = 'tu_correo@gmail.com'
+# EMAIL_HOST_PASSWORD = 'tu_contraseña_de_aplicacion' # No la normal, la de app
+
+
+# === CONFIGURACIÓN FLOW (PAGOS) ===
+# Adivinanza/settings.py
+
+# ...
+FLOW_API_KEY = '3CDF4C8E-16EC-446A-813B-31EL6CDB2520' 
+FLOW_SECRET_KEY = 'c979437f868f9abf814111167e2ce5584a54c60f'
+FLOW_URL = 'https://sandbox.flow.cl/api' 
+FLOW_COMMERCE_EMAIL = 'alexis.venegas89973@gmail.com'

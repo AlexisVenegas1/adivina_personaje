@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Configuración del Sitio{% endblock %}
+
+{% block content %}
+<section class="section min-h-[80vh] flex items-center justify-center">
+  <div class="w-full max-w-2xl mx-auto card p-8 bg-slate-900 border border-slate-700 shadow-2xl">
+    
+    <div class="mb-8 border-b border-white/10 pb-4 flex justify-between items-center">
+      <div>
+        <h2 class="text-3xl font-bold text-orange-400">Configuración Global</h2>
+        <p class="text-sm text-slate-400 mt-1">Personaliza la identidad y opciones de tu sitio.</p>
+      </div>
+      <a href="{% url 'dashboard_admin' %}" class="btn btn-ghost btn-sm border-slate-600">← Volver</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="grid gap-8">
+      {% csrf_token %}
+      
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-white border-l-4 border-orange-500 pl-3 flex items-center gap-2">
+          <span>🎨</span> Identidad Visual
+        </h3>
+        
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-300">Nombre del Sitio</label>
+                <div class="[&>input]:bg-slate-800 [&>input]:border-slate-600 [&>input]:text-white [&>input]:rounded-lg [&>input]:p-3 [&>input]:w-full [&>input]:outline-none [&>input]:focus:border-orange-500">
+                    {{ form.titulo_web }}
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-300">Logo (Reemplaza al emoji)</label>
+                <div class="text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-500 file:text-white hover:file:bg-orange-600 cursor-pointer">
+                    {{ form.logo }}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <label class="text-sm font-semibold text-slate-300">Subtítulo de Bienvenida (Index)</label>
+            <div class="[&>input]:bg-slate-800 [&>input]:border-slate-600 [&>input]:text-white [&>input]:rounded-lg [&>input]:p-3 [&>input]:w-full [&>input]:outline-none [&>input]:focus:border-orange-500">
+                {{ form.mensaje_bienvenida }}
+            </div>
+            <p class="text-xs text-slate-500">Este texto aparecerá en la portada principal debajo del título grande.</p>
+        </div>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-white/5">
+        <h3 class="text-xl font-bold text-white border-l-4 border-blue-500 pl-3 flex items-center gap-2">
+          <span>⚙️</span> Sistema
+        </h3>
+        
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-2">
+                <label class="text-sm font-semibold text-slate-300">Email de Contacto</label>
+                <div class="[&>input]:bg-slate-800 [&>input]:border-slate-600 [&>input]:text-white [&>input]:rounded-lg [&>input]:p-3 [&>input]:w-full">
+                    {{ form.email_contacto }}
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 bg-slate-800 p-4 rounded-lg border border-slate-700">
+                <div class="scale-125">
+                    {{ form.modo_mantenimiento }}
+                </div>
+                <div>
+                    <label class="text-sm font-bold text-white block">Modo Mantenimiento</label>
+                    <p class="text-xs text-slate-400">Si activas esto, solo los administradores podrán ver el sitio.</p>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <div class="pt-6 border-t border-white/10 text-right">
+        <button type="submit" class="btn btn-primary px-8 py-3 text-lg shadow-lg shadow-orange-500/20">
+          💾 Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

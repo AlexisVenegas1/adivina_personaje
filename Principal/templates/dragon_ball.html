@@ -1,276 +1,422 @@
 {% extends "layout.html" %}
 {% load static %}
 
+{% block title %}Dragon Ball – Adivina el Personaje{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'game.css' %}">
+{% endblock %}
 
 {% block content %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Dragon Ball – Adivina el Personaje</title>
 
-  <!-- Utilidades -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"/>
 
-  <!-- CSS propio -->
-  <link rel="stylesheet" href="{% static 'game.css' %}">
-</head>
+<div class="db-bg font-[Poppins] text-gray-100 min-h-screen relative">
+  <img src="{% static 'dragonball/hero.jpg' %}" alt="bg" class="fixed inset-0 w-full h-full object-cover -z-10 opacity-30"/>
+  <div class="fixed inset-0 bg-slate-950/80 -z-10"></div>
 
-<body class="db-bg font-[Poppins] text-gray-100">
-  <!-- Fondo -->
-  <img src="{% static 'dragonball/hero.jpg' %}" alt="bg" class="bg-image"/>
-  <div class="overlay"></div>
+  <div class="container mx-auto px-4 py-12 relative z-10 max-w-[95rem]">
 
-  <div class="container mx-auto px-4 py-10 relative z-10 max-w-6xl">
-    
-
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-      <div>
-        <h1 class="text-4xl md:text-5xl font-extrabold tracking-wide text-orange-400 drop-shadow">DRAGON BALL</h1>
-        <p class="text-gray-300">Adivina el personaje misterioso</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <div class="hud-pill">Racha: <span id="streak" class="font-semibold text-orange-300">0</span></div>
-        <div class="hud-pill">Intentos: <span id="tries" class="font-semibold text-orange-300">0</span></div>
-      </div>
-    </header>
-
-    {% if no_data %}
-      <div class="card card--warn">
-        ⚠️ La base está vacía. Inserta personajes en <b>personajes_db</b> y recarga.
-      </div>
-    {% else %}
-
-    <!-- === Personaje Misterioso (arriba) === -->
-    <section class="card border border-orange-500/40 mb-8">
-      <div class="flex items-start justify-between mb-4">
-        <h2 class="text-2xl font-bold">Personaje Misterioso</h2>
-        <span class="text-sm text-gray-400">Intenta adivinar 👇</span>
-      </div>
-
-      <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
-        <img id="myst_img" src="{% static 'dragonball/placeholder.png' %}" class="w-28 h-28 rounded-xl object-cover border border-gray-700" alt="misterioso">
-
-        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Nombre</p>
-            <div id="myst_name" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Género</p>
-            <div id="myst_genero" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Especie</p>
-            <div id="myst_especie" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Origen</p>
-            <div id="myst_origen" class="reveal-chip">???</div>
-          </div>
-          <div class="reveal">
-            <p class="label text-sm font-semibold text-gray-300 uppercase mb-1">Afiliación</p>
-            <div id="myst_afiliacion" class="reveal-chip">???</div>
+    {% if locked %}
+       <div class="flex items-center justify-center min-h-[60vh]">
+        <div class="card max-w-md w-full text-center p-8 border border-orange-500/30">
+          <h2 class="text-3xl font-bold text-white mb-4">Acceso Restringido</h2>
+          <div class="flex flex-col gap-3">
+            <a href="{% url 'login' %}" class="btn btn-primary w-full justify-center text-lg">Iniciar Sesión</a>
           </div>
         </div>
       </div>
+    {% else %}
       
-    </section>
+      <header class="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
+        <div>
+          <h1 class="text-5xl md:text-6xl font-extrabold tracking-wide text-orange-400 drop-shadow-lg uppercase italic">
+            Dragon Ball
+          </h1>
+          <p class="text-gray-300 text-lg">Adivina el personaje misterioso</p>
+          
+          {% if dificultad_vip %}
+            <div class="mt-3 inline-flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 px-3 py-1 rounded-full animate-pulse">
+                <span class="text-yellow-500 text-xs font-bold uppercase tracking-wider">Scouter VIP:</span>
+                <span class="text-yellow-200 text-xs font-mono font-bold">{{ dificultad_vip }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="bg-slate-900/80 border border-white/10 px-6 py-3 rounded-xl backdrop-blur">
+            <span class="text-sm text-slate-400 uppercase tracking-wider font-bold">Intentos</span>
+            <div id="tries" class="text-4xl font-extrabold text-orange-400 text-center">0</div>
+          </div>
+        </div>
+      </header>
 
-    <!-- Buscador -->
-    <section class="card mb-6">
-      <form id="form" autocomplete="off" class="flex gap-3">
-        {% csrf_token %}
-        <input id="input" name="guess" class="flex-1 input" placeholder="Ej: Goku, Bulma, Vegeta...">
-        <button type="submit" id="btn-try" class="btn btn--primary">Probar</button>
-        <button type="button" id="btn-new" class="btn btn--ghost">Nuevo personaje</button>
-        <a href="{% url 'index' %}" class="btn btn--ghost">volver</a>
- 
-      </form>
-      <ul id="suggest" class="suggest hidden"></ul>
-    </section>
+      {% if no_data %}
+        <div class="card p-6 text-xl text-center text-red-300 bg-red-900/30 border-red-500/50">
+          ⚠️ Base de datos vacía. Contacta al administrador.
+        </div>
+      {% else %}
 
-    <!-- Historial -->
-<section class="card">
-  <h3 class="text-xl font-semibold mb-3">Intentos</h3>
+      <section class="card mb-8 p-8 overflow-x-auto">
+        <div class="flex flex-col xl:flex-row gap-8 items-center min-w-max xl:min-w-0">
+          
+          <div class="flex-shrink-0">
+            <div class="w-40 h-40 rounded-2xl overflow-hidden border-4 border-slate-700 bg-slate-900 relative shadow-2xl">
+              <img id="myst_img" src="{% static 'dragonball/placeholder.png' %}" class="w-full h-full object-cover opacity-50 blur-sm transition-all duration-700">
+              <div class="absolute inset-0 flex items-center justify-center text-6xl font-bold text-slate-600">?</div>
+            </div>
+          </div>
 
-  <!-- Fila de encabezados -->
-  <div class="attempts-head">
-    <div>Imagen</div>
-    <div>Nombre</div>
-    <div>Género</div>
-    <div>Especie</div>
-    <div>Origen</div>
-    <div>Afiliación</div>
-  </div>
+          <div class="flex-1 grid grid-cols-4 md:grid-cols-7 gap-3 w-full">
+            
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Nombre</span>
+              <span id="myst_nombre" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
 
-  <!-- Aquí se inyectan las filas -->
-  <div id="history" class="space-y-2"></div>
-</section>
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Género</span>
+              <span id="myst_genero" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
 
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Especie</span>
+              <span id="myst_especie" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
+
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Origen</span>
+              <span id="myst_origen" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
+
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Afiliación</span>
+              <span id="myst_afiliacion" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
+
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Aparición</span>
+              <span id="myst_primera_aparicion" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
+
+            <div class="bg-slate-900/60 rounded-xl p-3 border border-white/5 flex flex-col items-center justify-center h-full min-h-[5rem]">
+              <span class="text-[10px] uppercase tracking-widest text-slate-500 mb-1 font-bold">Pelo</span>
+              <span id="myst_color_pelo" class="text-slate-200 text-sm md:text-base font-bold text-center reveal-text w-full">???</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="card mb-10 p-2 relative z-50">
+        <form id="form" autocomplete="off" class="flex flex-wrap md:flex-nowrap gap-3">
+          {% csrf_token %}
+          <div class="relative flex-1 w-full">
+            <input id="input" name="guess" class="w-full bg-slate-900 text-white text-lg border border-slate-600 rounded-xl px-6 py-4 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/50 transition-all placeholder-slate-500" placeholder="Escribe el nombre del personaje..." autofocus>
+            <ul id="suggest" class="absolute left-0 right-0 top-full mt-2 bg-slate-800 border border-slate-600 rounded-xl shadow-2xl overflow-hidden hidden max-h-80 overflow-y-auto z-50 text-lg"></ul>
+          </div>
+          
+          <button type="submit" id="btn-try" class="btn btn-primary px-6 text-lg font-bold transition-all flex-1 md:flex-none">Probar</button>
+          
+          <button type="button" id="btn-surrender" class="hidden btn border border-red-500/40 text-red-300 hover:bg-red-900/40 px-6 text-lg font-bold transition-all flex-1 md:flex-none">
+            🏳️ Rendirse
+          </button>
+
+          {% if request.session.user_rol == 'VIP' or request.session.user_rol == 'ADMIN' %}
+            <button type="button" id="btn-hint" class="btn border border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/10 px-4 text-lg font-bold flex-1 md:flex-none" title="Pista VIP">
+              💡 Pista
+            </button>
+            <button type="button" id="btn-skip" class="btn border border-blue-400/30 text-blue-300 hover:bg-blue-500/20 px-4 text-lg font-bold flex-1 md:flex-none" title="Teletransportación (Skip)">
+                🌀 Skip
+            </button>
+          {% endif %}
+
+          <button type="button" id="btn-new" class="btn btn-ghost border-slate-600 text-slate-300 hidden text-lg px-8 flex-1 md:flex-none">Nuevo Juego</button>
+        </form>
+      </section>
+
+      <section class="overflow-x-auto">
+        <div class="min-w-[1000px]"> <div class="header-game">
+                <div>Foto</div>
+                <div>Nombre</div>
+                <div>Género</div>
+                <div>Especie</div>
+                <div>Origen</div>
+                <div>Afiliación</div>
+                <div>Aparición</div>
+                <div>Pelo</div>
+            </div>
+            
+            <div id="history" class="space-y-2"></div>
+        </div>
+      </section>
+
+      {% endif %}
     {% endif %}
   </div>
+</div>
 
-  <script>
-    function getCookie(n){
-      const parts = (`; ${document.cookie}`).split(`; ${n}=`);
-      if (parts.length === 2) return parts.pop().split(';').shift();
+{% if not locked %}
+<script>
+  const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const els = {
+    form: document.getElementById('form'),
+    input: document.getElementById('input'),
+    suggest: document.getElementById('suggest'),
+    history: document.getElementById('history'),
+    btnTry: document.getElementById('btn-try'),
+    btnSurrender: document.getElementById('btn-surrender'),
+    btnNew: document.getElementById('btn-new'),
+    btnHint: document.getElementById('btn-hint'),
+    btnSkip: document.getElementById('btn-skip'),
+    tries: document.getElementById('tries'),
+    m_img: document.getElementById('myst_img')
+  };
+
+  // Referencias a las 7 celdas superiores
+  const displayCells = {
+      'nombre': document.getElementById('myst_nombre'),
+      'genero': document.getElementById('myst_genero'),
+      'especie': document.getElementById('myst_especie'),
+      'origen': document.getElementById('myst_origen'),
+      'afiliacion': document.getElementById('myst_afiliacion'),
+      'primera_aparicion': document.getElementById('myst_primera_aparicion'),
+      'color_pelo': document.getElementById('myst_color_pelo')
+  };
+
+  let gameOver = false;
+  let currentFocus = -1; 
+
+  function createChip(status, text) {
+    let color = 'bg-slate-700 text-slate-300 border border-slate-600'; 
+    if (status === 'ok') color = 'bg-green-600 text-white shadow-[0_0_15px_rgba(22,163,74,0.5)] border-green-500';
+    if (status === 'miss') color = 'bg-red-500/20 text-red-200 border border-red-500/30';
+    return `<span class="inline-flex items-center justify-center h-full w-full px-2 py-2 rounded-lg text-xs md:text-sm font-bold ${color} truncate">${text || '-'}</span>`;
+  }
+
+  function addRow(r) {
+    const div = document.createElement('div');
+    div.className = 'row-game';
+    const imgUrl = r.imagen ? r.imagen : "{% static 'dragonball/placeholder.png' %}";
+    const finalImg = imgUrl.startsWith('/') || imgUrl.startsWith('http') ? imgUrl : '/media/' + imgUrl; 
+
+    div.innerHTML = `
+      <div class="cell"><img src="${finalImg}" class="img-mini shadow-md"></div>
+      <div class="cell">${createChip(r.status.nombre, r.nombre)}</div>
+      <div class="cell">${createChip(r.status.genero, r.genero)}</div>
+      <div class="cell">${createChip(r.status.especie, r.especie)}</div>
+      <div class="cell">${createChip(r.status.origen, r.origen)}</div>
+      <div class="cell">${createChip(r.status.afiliacion, r.afiliacion)}</div>
+      <div class="cell">${createChip(r.status.primera_aparicion, r.primera_aparicion)}</div>
+      <div class="cell">${createChip(r.status.color_pelo, r.color_pelo)}</div>
+    `;
+    els.history.prepend(div);
+  }
+
+  function revealInfo(key, value) {
+    const cell = displayCells[key];
+    if (cell) {
+      cell.textContent = value;
+      cell.classList.add('text-orange-400', 'scale-110');
+      cell.parentElement.classList.add('border-orange-500', 'bg-orange-500/20', 'shadow-[0_0_20px_rgba(249,115,22,0.2)]');
     }
-    const CSRF = getCookie('csrftoken');
+  }
 
-    const form = document.getElementById('form');
-    const input = document.getElementById('input');
-    const suggest = document.getElementById('suggest');
-    const historyEl = document.getElementById('history');
-    const btnTry = document.getElementById('btn-try');
-    const btnNew = document.getElementById('btn-new');
-    const triesEl = document.getElementById('tries');
-    const streakEl = document.getElementById('streak');
+  function endGame(isWin, p) {
+      gameOver = true;
+      els.input.disabled = true;
+      els.btnTry.classList.add('hidden');
+      if(els.btnSurrender) els.btnSurrender.classList.add('hidden');
+      if(els.btnHint) els.btnHint.classList.add('hidden');
+      if(els.btnSkip) els.btnSkip.classList.add('hidden');
+      
+      els.btnNew.classList.remove('hidden');
+      
+      if (isWin) {
+          els.btnNew.textContent = "¡VICTORIA! JUGAR OTRA VEZ";
+          els.btnNew.classList.add('btn-primary', 'animate-pulse');
+      } else {
+          els.btnNew.textContent = "Derrota... Intentar de nuevo";
+          els.btnNew.classList.add('btn-danger');
+          els.btnNew.classList.remove('btn-ghost');
+      }
+      
+      // Revelar todos los campos del panel
+      for (const key in displayCells) {
+          if (p[key]) revealInfo(key, p[key]);
+      }
+      
+      if(p.imagen) els.m_img.src = p.imagen.startsWith('/') ? p.imagen : '/media/' + p.imagen;
+      els.m_img.classList.remove('opacity-50', 'blur-sm');
+      els.m_img.nextElementSibling.remove(); 
+  }
 
-    const M = {
-      img: document.getElementById('myst_img'),
-      name: document.getElementById('myst_name'),
-      genero: document.getElementById('myst_genero'),
-      especie: document.getElementById('myst_especie'),
-      origen: document.getElementById('myst_origen'),
-      afiliacion: document.getElementById('myst_afiliacion'),
-    };
+  // --- EVENTOS ---
 
-    let tries = 0, streak = 0;
-    const revealed = { nombre:false, genero:false, especie:false, origen:false, afiliacion:false };
-    let target = null;
+  els.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if(gameOver) return;
 
-    function chip(status, text){
-      const cls = status==='ok' ? 'chip chip--ok'
-               : status==='hint' ? 'chip chip--hint'
-               : 'chip chip--miss';
-      return '<span class="' + cls + '">' + (text || '—') + '</span>';
-    }
+    const guess = els.input.value.trim();
+    if (!guess) return;
 
-    function addRow(r){
-      const img = '<img src="{% static "dragonball/placeholder.png" %}" class="w-10 h-10 rounded-lg object-cover mx-auto" alt="">';
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.innerHTML =
-        '<div class="cell">' + img + '</div>' +
-        '<div class="cell">' + chip(r.status.nombre, r.nombre) + '</div>' +
-        '<div class="cell">' + chip(r.status.genero, r.genero) + '</div>' +
-        '<div class="cell">' + chip(r.status.especie, r.especie) + '</div>' +
-        '<div class="cell">' + chip(r.status.origen, r.origen) + '</div>' +
-        '<div class="cell">' + chip(r.status.afiliacion, r.afiliacion) + '</div>';
-      historyEl.prepend(row);
-    }
+    try {
+        const res = await fetch("{% url 'check_guess' %}", {
+            method: 'POST',
+            headers: {'X-CSRFToken': CSRF, 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
+            body: new URLSearchParams({ guess })
+        });
+        const data = await res.json();
 
-    function setReveal(key, value){
-      if(!revealed[key]){
-        revealed[key] = true;
-        const el = {
-          nombre:M.name, genero:M.genero, especie:M.especie, origen:M.origen, afiliacion:M.afiliacion
-        }[key];
-        if(el){
-          el.textContent = value || '—';
-          el.classList.add('revealed');
+        if (!data.ok) {
+            alert("⛔ " + (data.message || "Personaje no encontrado"));
+            return;
+        }
+
+        els.tries.textContent = data.intentos;
+        addRow(data.row);
+
+        // Revelar coincidencias
+        const s = data.row.status;
+        const i = data.row;
+        for (const key in s) {
+            if (s[key] === 'ok') revealInfo(key, i[key]);
+        }
+
+        if (data.intentos >= 10 && !data.correct && els.btnSurrender) {
+            els.btnSurrender.classList.remove('hidden');
+        }
+
+        if(data.correct) {
+            endGame(true, data.panel);
+        }
+
+        els.input.value = '';
+        closeAllLists();
+
+    } catch (err) { console.error(err); alert("Error de conexión"); }
+  });
+
+  if(els.btnSurrender){
+      els.btnSurrender.addEventListener('click', async () => {
+          if(!confirm("¿Seguro que quieres rendirte?")) return;
+          const res = await fetch("{% url 'surrender' %}", {
+              method: 'POST',
+              headers: {'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest'}
+          });
+          const data = await res.json();
+          if(data.ok) endGame(false, data.panel);
+      });
+  }
+
+  if(els.btnSkip){
+      els.btnSkip.addEventListener('click', () => {
+          fetch("{% url 'nuevo_personaje' %}")
+            .then(r => r.json())
+            .then(d => { 
+                if(d.ok) {
+                    location.reload(); 
+                }
+            });
+      });
+  }
+
+  if(els.btnHint){
+      els.btnHint.addEventListener('click', async () => {
+          try {
+              els.btnHint.style.opacity = "0.5";
+              const res = await fetch("{% url 'get_hint' %}", {
+                  method: 'POST',
+                  headers: {'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest'}
+              });
+              
+              if (!res.ok) throw new Error(`Error: ${res.status}`);
+              const data = await res.json();
+              els.btnHint.style.opacity = "1";
+
+              if(data.ok) {
+                  revealInfo(data.campo, data.valor);
+                  alert(`💡 ¡Pista desbloqueada!\n${data.campo.replace('_', ' ').toUpperCase()}: ${data.valor}`);
+                  els.btnHint.disabled = true;
+                  els.btnHint.classList.add('opacity-50', 'cursor-not-allowed');
+                  els.btnHint.innerText = "Pista usada";
+              } else {
+                  alert("🔒 " + data.message);
+              }
+          } catch(e) { 
+              console.error(e);
+              els.btnHint.style.opacity = "1";
+              alert("⚠️ Ocurrió un error técnico.");
+          }
+      });
+  }
+
+  els.btnNew.addEventListener('click', () => {
+    fetch("{% url 'nuevo_personaje' %}")
+      .then(r => r.json())
+      .then(d => { if(d.ok) location.reload(); });
+  });
+
+  // Autocomplete y teclado
+  let timer;
+  els.input.addEventListener('input', (e) => {
+    clearTimeout(timer);
+    const val = e.target.value.trim();
+    currentFocus = -1; 
+    if(!val) { closeAllLists(); return; }
+    timer = setTimeout(async () => {
+        const res = await fetch(`{% url 'buscar_nombres' %}?q=${encodeURIComponent(val)}`);
+        const data = await res.json();
+        if(data.results && data.results.length > 0){
+            els.suggest.innerHTML = data.results.map(r => 
+                `<li class="px-6 py-3 cursor-pointer border-b border-slate-700 last:border-0 hover:bg-slate-700 transition-colors flex items-center gap-2">
+                   <span class="text-orange-400">➤</span> ${r}
+                 </li>`
+            ).join('');
+            els.suggest.classList.remove('hidden');
+        } else { closeAllLists(); }
+    }, 200);
+  });
+
+  els.input.addEventListener('keydown', function(e) {
+      const items = els.suggest.getElementsByTagName('li');
+      if (e.key === 'ArrowDown') { currentFocus++; addActive(items); }
+      else if (e.key === 'ArrowUp') { currentFocus--; addActive(items); }
+      else if (e.key === 'Enter') {
+        if (currentFocus > -1 && items.length > 0) {
+          e.preventDefault();
+          items[currentFocus].click();
         }
       }
+  });
+
+  function addActive(items) {
+    if (!items) return false;
+    removeActive(items);
+    if (currentFocus >= items.length) currentFocus = 0;
+    if (currentFocus < 0) currentFocus = (items.length - 1);
+    items[currentFocus].classList.add('suggestion-active');
+    items[currentFocus].scrollIntoView({ block: 'nearest' });
+  }
+
+  function removeActive(items) {
+    for (let i = 0; i < items.length; i++) { items[i].classList.remove('suggestion-active'); }
+  }
+
+  function closeAllLists() {
+      els.suggest.innerHTML = '';
+      els.suggest.classList.add('hidden');
+  }
+
+  els.suggest.addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if(li) {
+        els.input.value = li.textContent.replace('➤', '').trim();
+        closeAllLists();
+        els.form.dispatchEvent(new Event('submit'));
     }
-
-    function resetUI(){
-      tries = 0; triesEl.textContent = '0';
-      Object.keys(revealed).forEach(k => revealed[k] = false);
-      [M.name,M.genero,M.especie,M.origen,M.afiliacion].forEach(el => {
-        el.textContent = '???';
-        el.classList.remove('revealed','winner');
-      });
-      M.img.src = "{% static 'dragonball/placeholder.png' %}";
-      historyEl.innerHTML = '';
-      btnTry.textContent = 'Probar';
-      btnTry.classList.remove('btn--success');
-      input.disabled = false;
-      input.value = '';
-      input.focus();
-      target = null;
-    }
-
-    let sugTimer=null;
-    input.addEventListener('input',()=>{
-      const q = input.value.trim();
-      if(sugTimer) clearTimeout(sugTimer);
-      if(!q){ suggest.classList.add('hidden'); return; }
-      sugTimer = setTimeout(async ()=>{
-        const res = await fetch("{% url 'buscar_nombres' %}?q=" + encodeURIComponent(q));
-        const data = await res.json();
-        if(!data.ok) return;
-        suggest.innerHTML = data.results.map(n => '<li data-n="'+n+'">'+n+'</li>').join('');
-        suggest.classList.remove('hidden');
-      },140);
-    });
-
-    suggest.addEventListener('click', e=>{
-      const li = e.target.closest('li');
-      if(!li) return;
-      input.value = li.dataset.n;
-      suggest.classList.add('hidden');
-      form.dispatchEvent(new Event('submit'));
-    });
-
-    form.addEventListener('submit', async (e)=>{
-      e.preventDefault();
-      const guess = input.value.trim();
-      if(!guess) return;
-
-      const res = await fetch("{% url 'check_guess' %}", {
-        method:'POST',
-        headers:{
-          'X-CSRFToken': CSRF,
-          'X-Requested-With': 'XMLHttpRequest',
-          'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: new URLSearchParams({ guess })
-      });
-      const data = await res.json();
-      if(!data.ok) return;
-
-      tries += 1; triesEl.textContent = String(tries);
-      addRow(data.row);
-
-      if(!target) target = data.panel;
-
-      if(data.row.status.nombre === 'ok') setReveal('nombre', target.nombre);
-      if(data.row.status.genero === 'ok') setReveal('genero', target.genero);
-      if(data.row.status.especie === 'ok') setReveal('especie', target.especie);
-      if(data.row.status.origen === 'ok') setReveal('origen', target.origen);
-      if(data.row.status.afiliacion === 'ok') setReveal('afiliacion', target.afiliacion);
-
-      M.img.src = "{% static 'dragonball/placeholder.png' %}";
-
-      if(data.correct){
-        ['nombre','genero','especie','origen','afiliacion'].forEach(k => setReveal(k, target[k]));
-        M.name.classList.add('winner');
-        btnTry.textContent = '¡Acertaste!';
-        btnTry.classList.add('btn--success');
-        input.disabled = true;
-        streak += 1;
-        streakEl.textContent = String(streak);
-      }
-
-      input.value = '';
-    });
-
-    btnNew.addEventListener('click', async ()=>{
-      const res = await fetch("{% url 'nuevo_personaje' %}", { headers:{'X-Requested-With':'XMLHttpRequest'}});
-      const data = await res.json();
-      if(data.no_data){ location.reload(); return; }
-      resetUI();
-    });
-
-    resetUI();
-  </script>
+  });
   
-</body>
-</html>
-
+  document.addEventListener('click', function (e) {
+      if (e.target !== els.input) { closeAllLists(); }
+  });
+</script>
+{% endif %}
 {% endblock %}
-

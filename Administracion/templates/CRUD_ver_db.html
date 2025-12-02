@@ -21,7 +21,7 @@
     </div>
 
     {% if personajes_db %}
-    <div class="table-container">
+    <div class="table-responsive">
       <table class="table">
         <thead>
           <tr>
@@ -32,6 +32,8 @@
             <th>Especie</th>
             <th>Origen</th>
             <th>Afiliación</th>
+            <th>Aparición</th>
+            <th>Pelo</th>
             <th class="text-right">Acciones</th>
           </tr>
         </thead>
@@ -60,12 +62,15 @@
             <td>{{ mas.origen }}</td>
             <td>{{ mas.afiliacion }}</td>
             
+            <td>{{ mas.primera_aparicion }}</td>
+            <td>{{ mas.color_pelo }}</td>
+            
             <td class="text-right">
               <div class="flex items-center justify-end gap-2">
                  <a href="{% url 'editar_personaje_db' mas.id %}" class="btn btn-ghost btn-sm">Editar</a>
                  <a href="{% url 'eliminar_personaje_db' mas.id %}" class="btn btn-danger btn-sm"
                    onclick="return confirm('¿Estás seguro de que deseas eliminar a {{ mas.nombre }}?');">
-                   Eliminar Personaje
+                   Eliminar
                 </a>
               </div>
             </td>

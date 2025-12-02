@@ -37,7 +37,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
-          <a href="#" class="btn btn-primary text-sm">ENTRAR</a>
+          <a href="{% url 'manage_users' %}" class="btn btn-primary text-sm">ENTRAR</a>
         </div>
       </article>
 
@@ -65,7 +65,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
-          <a href="#" class="btn btn-primary text-sm">Ver métricas</a>
+          <a href="{% url 'dashboard_metrics' %}" class="btn btn-primary text-sm">Ver métricas</a>
         </div>
       </article>
 
@@ -79,8 +79,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
-          <a href="#" class="btn btn-primary text-sm">Preferencias</a>
-          <a href="#" class="btn btn-ghost text-sm">Integraciones</a>
+          <a href="{% url 'site_config' %}" class="btn btn-primary text-sm">Preferencias</a>
         </div>
       </article>
     </div>

@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container mx-auto px-4 max-w-6xl">
+    
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-white">Gestión de Usuarios</h1>
+        <a href="{% url 'dashboard_admin' %}" class="btn btn-ghost">Volver</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr class="{% if not u.activo %}opacity-50 bg-red-900/10{% endif %}">
+            <td class="font-bold text-white flex items-center gap-3">
+               <img src="{% static u.avatar %}" class="w-8 h-8 rounded-full">
+               {{ u.usuario }}
+            </td>
+            <td>{{ u.correo }}</td>
+            <td>
+                <span class="badge {% if u.rol == 'VIP' %}bg-yellow-500/20 text-yellow-300 border-yellow-500/50{% elif u.rol == 'ADMIN' %}bg-purple-500/20 text-purple-300{% endif %}">
+                    {{ u.rol }}
+                </span>
+            </td>
+            <td>
+                {% if u.activo %}
+                <span class="text-green-400 text-xs font-bold uppercase">Activo</span>
+                {% else %}
+                <span class="text-red-400 text-xs font-bold uppercase">Desactivado</span>
+                {% endif %}
+            </td>
+            <td class="text-right">
+                <form method="post" class="inline-flex gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                    
+                    {% if u.rol != 'ADMIN' %}
+                    <button type="submit" name="action" value="toggle_vip" class="btn-sm btn-ghost border-yellow-500/30 text-yellow-200 hover:bg-yellow-500/20" title="Dar/Quitar VIP">
+                        ⭐ VIP
+                    </button>
+                    {% endif %}
+
+                    <button type="submit" name="action" value="toggle_status" class="btn-sm {% if u.activo %}btn-danger{% else %}btn-primary{% endif %}">
+                        {% if u.activo %}Bloquear{% else %}Activar{% endif %}
+                    </button>
+                </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

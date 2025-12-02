@@ -1,25 +1,27 @@
-# Administracion/decorators.py
-from django.shortcuts import redirect
+from django.shortcuts import render, redirect
 from Principal.models import Usuarios
+from functools import wraps
 
 def admin_required(view_func):
+    @wraps(view_func)
     def wrapper_func(request, *args, **kwargs):
-        # 1. Verificar si está logueado en Django
         if not request.user.is_authenticated:
-            return redirect('login')
-        
-        # 2. Verificar su rol en tu tabla personalizada
+            return render(request, '403.html', {
+                'message': "Registrate o inicia sesion primero."
+            }, status=403)        
         try:
-            # Buscamos al usuario en TU tabla por su username
             usuario_db = Usuarios.objects.get(usuario=request.user.username)
             
             if usuario_db.rol == 'ADMIN':
                 return view_func(request, *args, **kwargs)
             else:
-                # Si es VIP o NORMAL, lo mandamos al inicio (o página de error)
-                return redirect('index')
+                return render(request, '403.html', {
+                    'message': f"Acceso no autorizado. Se requiere rol: ADMIN. Tu rol actual es: {usuario_db.rol}"
+                }, status=403)
                 
         except Usuarios.DoesNotExist:
-            return redirect('login')
+            return render(request, '403.html', {
+                'message': "Usuario no registrado, registrate primero."
+            }, status=403)
 
     return wrapper_func

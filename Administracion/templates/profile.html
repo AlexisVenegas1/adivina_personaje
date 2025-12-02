@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Mi Perfil{% endblock %}
+
+{% block content %}
+<section class="section min-h-[80vh]">
+  <div class="container mx-auto px-4 max-w-4xl">
+    
+    <h1 class="text-3xl font-bold text-orange-400 mb-8">Configurar Cuenta</h1>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      
+      <div class="card p-6 text-center h-fit">
+        <img src="{% static perfil.avatar %}" class="w-32 h-32 rounded-full border-4 border-orange-500 mx-auto mb-4 object-cover">
+        <h2 class="text-2xl font-bold text-white">{{ user.username }}</h2>
+        <p class="text-slate-400 text-sm mb-4">{{ user.email }}</p>
+        
+        <div class="bg-slate-900/50 rounded-lg p-3 mb-2">
+          <span class="block text-xs text-slate-500 uppercase">Rol</span>
+          <span class="font-bold {% if perfil.rol == 'VIP' %}text-yellow-400{% else %}text-slate-300{% endif %}">
+            {{ perfil.rol }}
+          </span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <div class="bg-slate-900/50 p-2 rounded">
+            <span class="block font-bold text-white">{{ total_partidas }}</span>
+            <span class="text-slate-500 text-xs">Partidas</span>
+          </div>
+          <div class="bg-slate-900/50 p-2 rounded">
+            <span class="block font-bold text-green-400">{{ victorias }}</span>
+            <span class="text-slate-500 text-xs">Victorias</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-2 card p-6">
+        <h3 class="text-xl font-bold text-white mb-4">Cambiar Avatar</h3>
+        <p class="text-slate-400 text-sm mb-6">Elige una imagen de perfil de nuestra colección.</p>
+        
+        <form method="post" class="grid grid-cols-3 sm:grid-cols-4 gap-4">
+          {% csrf_token %}
+          
+          {% for av in avatars %}
+          <label class="cursor-pointer group relative">
+            <input type="radio" name="avatar_option" value="{{ av }}" class="peer sr-only" {% if perfil.avatar == av %}checked{% endif %}>
+            
+            <div class="rounded-xl overflow-hidden border-2 border-transparent peer-checked:border-orange-500 peer-checked:shadow-[0_0_15px_rgba(249,115,22,0.4)] transition-all">
+              <img src="{% static av %}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+            </div>
+            
+            <div class="absolute inset-0 bg-orange-500/20 hidden peer-checked:flex items-center justify-center">
+              <div class="bg-orange-500 text-white rounded-full p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+              </div>
+            </div>
+          </label>
+          {% endfor %}
+
+          <div class="col-span-full mt-6 text-right">
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

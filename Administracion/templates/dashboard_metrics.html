@@ -1,0 +1,213 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Métricas Avanzadas{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<section class="section min-h-screen">
+  <div class="container mx-auto px-4 max-w-7xl">
+    
+    <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-6">
+      <div>
+        <h1 class="text-3xl font-extrabold text-orange-400">Estadísticas del Sistema</h1>
+        <p class="text-slate-400 mt-1">Visión global en tiempo real.</p>
+      </div>
+      <a href="{% url 'dashboard_admin' %}" class="btn btn-ghost">← Volver al Panel</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <div class="card p-6 border-l-4 border-blue-500 bg-slate-800/50">
+        <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Usuarios Totales</p>
+        <span class="text-4xl font-extrabold text-white mt-2 block">{{ total_usuarios }}</span>
+      </div>
+      <div class="card p-6 border-l-4 border-purple-500 bg-slate-800/50">
+        <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Partidas Jugadas</p>
+        <span class="text-4xl font-extrabold text-white mt-2 block">{{ total_partidas }}</span>
+      </div>
+      <div class="card p-6 border-l-4 border-green-500 bg-slate-800/50">
+        <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Tasa de Éxito</p>
+        <span class="text-4xl font-extrabold text-white mt-2 block">{{ win_rate }}%</span>
+      </div>
+      <div class="card p-6 border-l-4 border-orange-500 bg-slate-800/50">
+        <p class="text-slate-400 text-xs uppercase font-bold tracking-wider">Tiempo Promedio</p>
+        <span class="text-4xl font-extrabold text-white mt-2 block">{{ avg_time }}s</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      
+      <div class="card p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+          Distribución de Usuarios
+        </h3>
+        
+        <div class="grid md:grid-cols-2 gap-6 items-center">
+            <div class="relative h-48 w-full">
+                <canvas id="chartRoles"></canvas>
+            </div>
+            <div class="relative h-48 w-full">
+                <canvas id="chartStatus"></canvas>
+            </div>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-white/10 grid grid-cols-2 gap-4 text-center text-sm">
+            <div>
+                <span class="block text-slate-400">Activos (Jugando)</span>
+                <span class="text-xl font-bold text-green-400">{{ usuarios_activos }}</span>
+            </div>
+            <div>
+                <span class="block text-slate-400">Inactivos</span>
+                <span class="text-xl font-bold text-slate-500">{{ usuarios_inactivos }}</span>
+            </div>
+        </div>
+      </div>
+
+      <div class="card p-6">
+        <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <span class="w-2 h-6 bg-purple-500 rounded-full"></span>
+          Rendimiento del Juego
+        </h3>
+
+        <div class="relative h-64 w-full">
+            <canvas id="chartGame"></canvas>
+        </div>
+
+        <div class="mt-6 flex justify-between items-center bg-slate-900/50 p-4 rounded-lg">
+            <div>
+                <span class="text-slate-400 text-sm">Intentos Promedio</span>
+                <span class="block text-2xl font-bold text-orange-400">{{ avg_tries }}</span>
+            </div>
+            <div class="text-right max-w-[60%]">
+                <h4 class="text-xs font-bold text-blue-300 uppercase mb-1">Insight del Sistema</h4>
+                <p class="text-xs text-slate-400 italic">
+                  {% if win_rate < 30 %}
+                    "El juego parece muy difícil. Los usuarios se rinden mucho."
+                  {% elif win_rate > 80 %}
+                    "El juego es muy fácil. ¡Agrega personajes desconocidos!"
+                  {% else %}
+                    "El balance de dificultad es óptimo."
+                  {% endif %}
+                </p>
+            </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function() {
+    
+    // Registrar el plugin de etiquetas
+    Chart.register(ChartDataLabels);
+
+    // Configuración global
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.font.family = 'Poppins';
+
+    // Configuración de etiquetas por defecto (blancas y negritas)
+    Chart.defaults.set('plugins.datalabels', {
+        color: '#fff',
+        font: { weight: 'bold', size: 14 },
+        formatter: (value) => { return value > 0 ? value : ''; } // Ocultar si es 0
+    });
+
+    try {
+        const response = await fetch("{% url 'api_metrics_data' %}");
+        const data = await response.json();
+
+        // 1. Gráfico de ROLES (Sin Admin)
+        new Chart(document.getElementById('chartRoles'), {
+            type: 'doughnut',
+            data: {
+                labels: ['VIP', 'Normal'], // <--- Quitamos Admin
+                datasets: [{
+                    data: [data.roles.vip, data.roles.normal], // <--- Solo VIP y Normal
+                    backgroundColor: ['#eab308', '#3b82f6'], 
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } },
+                    title: { display: false },
+                    datalabels: { anchor: 'center' } // Centrado en la dona
+                },
+                cutout: '60%' 
+            }
+        });
+
+        // 2. Gráfico de ESTADO
+        new Chart(document.getElementById('chartStatus'), {
+            type: 'pie',
+            data: {
+                labels: ['Habilitadas', 'Deshabilitadas'],
+                datasets: [{
+                    data: [data.estado.habilitadas, data.estado.deshabilitadas],
+                    backgroundColor: ['#22c55e', '#ef4444'], 
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, padding: 15 } },
+                    datalabels: { anchor: 'center' } // Centrado en el pie
+                }
+            }
+        });
+
+        // 3. Gráfico de JUEGO (Barras)
+        new Chart(document.getElementById('chartGame'), {
+            type: 'bar',
+            data: {
+                labels: ['Victorias', 'Derrotas/Rendiciones'],
+                datasets: [{
+                    label: 'Cantidad',
+                    data: [data.juego.ganadas, data.juego.perdidas],
+                    backgroundColor: ['#22c55e', '#ef4444'],
+                    borderRadius: 6,
+                    barThickness: 50
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        ticks: { stepSize: 1 } 
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end', // Posición al final de la barra
+                        align: 'top',  // Arriba de la barra
+                        offset: -5,    // Ajuste fino
+                        font: { size: 16 }
+                    }
+                },
+                layout: {
+                    padding: { top: 25 } // Espacio extra arriba para que quepa el número
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Error cargando gráficas:", error);
+    }
+});
+</script>
+{% endblock %}

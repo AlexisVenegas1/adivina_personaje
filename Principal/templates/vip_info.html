@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Membresía VIP - Web de Adivinanzas{% endblock %}
+
+{% block content %}
+<section class="section min-h-screen flex items-center justify-center relative overflow-hidden">
+  
+  <div class="absolute inset-0 -z-10">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <div class="container mx-auto px-4 max-w-5xl">
+    
+    <div class="text-center mb-12">
+      <h1 class="text-5xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 mb-4 drop-shadow-sm">
+        Desata tu Poder Real
+      </h1>
+      <p class="text-xl text-slate-300 max-w-2xl mx-auto">
+        Obtén ventajas exclusivas, elimina la publicidad y domina el ranking con la membresía VIP.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      
+      <div class="space-y-6">
+        
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl shadow-lg shadow-yellow-500/10">
+            👁️
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Scouter de Dificultad</h3>
+            <p class="text-slate-400 text-sm">Conoce la dificultad del personaje antes de empezar. ¡No más sorpresas!</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl shadow-lg shadow-blue-500/10">
+            🌀
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Teletransportación (Skip)</h3>
+            <p class="text-slate-400 text-sm">¿Personaje imposible? Cámbialo instantáneamente sin perder tu racha ni registrar derrota.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl shadow-lg shadow-green-500/10">
+            💡
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Pistas Supremas</h3>
+            <p class="text-slate-400 text-sm">Desbloquea atributos clave cuando te quedes atascado.</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl shadow-lg shadow-purple-500/10">
+            🚫
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-white">Cero Publicidad</h3>
+            <p class="text-slate-400 text-sm">Navegación limpia y fluida, sin banners molestos.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="relative group">
+        <div class="absolute -inset-1 bg-gradient-to-r from-yellow-400 to-orange-600 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
+        
+        <div class="relative card p-8 bg-slate-900 border border-slate-700 flex flex-col items-center text-center h-full">
+          
+          <div class="absolute top-0 right-0 bg-yellow-500 text-black text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-xl">
+            MEJOR VALOR
+          </div>
+
+          <div class="w-20 h-20 rounded-full border-4 border-yellow-500 p-1 mb-6 shadow-[0_0_20px_rgba(234,179,8,0.3)]">
+            <img src="{% static 'avatars/1.png' %}" class="w-full h-full rounded-full object-cover">
+          </div>
+
+          <h2 class="text-2xl font-bold text-white mb-2">Pase VIP</h2>
+          <div class="text-5xl font-extrabold text-white mb-2">$5.000 <span class="text-lg font-normal text-slate-500">CLP</span></div>
+          <p class="text-slate-400 text-sm mb-8">Pago único. Acceso de por vida.</p>
+
+          <ul class="text-sm text-slate-300 space-y-2 mb-8 w-full text-left px-4">
+            <li class="flex items-center gap-2">✅ <span>Insignia Dorada en Perfil</span></li>
+            <li class="flex items-center gap-2">✅ <span>Acceso a Métricas Globales</span></li>
+            <li class="flex items-center gap-2">✅ <span>Soporte Prioritario</span></li>
+          </ul>
+
+          {% if user.is_authenticated %}
+            {% if request.session.user_rol == 'VIP' or request.session.user_rol == 'ADMIN' %}
+                <button disabled class="btn w-full bg-slate-700 text-slate-400 cursor-not-allowed border-slate-600">
+                    Ya eres miembro VIP 👑
+                </button>
+            {% else %}
+                <a href="{% url 'iniciar_pago_vip' %}" class="btn btn-primary w-full py-4 text-lg shadow-lg hover:shadow-orange-500/20 transition-all">
+                    Obtener VIP Ahora
+                </a>
+                <p class="text-xs text-slate-500 mt-4">Pago seguro vía Webpay / Flow</p>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}?next={% url 'vip_info' %}" class="btn btn-ghost w-full border-slate-600">
+                Inicia sesión para comprar
+            </a>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

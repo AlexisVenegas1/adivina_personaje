@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% load static %}
+
+{% block title %}Acceso Denegado (403){% endblock %}
+
+{% block content %}
+<section class="section min-h-[70vh] flex items-center justify-center">
+  <div class="text-center max-w-lg mx-auto px-4">
+    <div class="inline-flex items-center justify-center w-24 h-24 bg-red-900/30 text-red-500 rounded-full mb-6 border-4 border-red-500/20">
+      <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+    </div>
+    
+    <h1 class="text-6xl font-extrabold text-white mb-2">403</h1>
+    <h2 class="text-2xl font-bold text-red-400 mb-4">Acceso Restringido</h2>
+    
+    <div class="card bg-red-950/40 border-red-900/50 p-6 mb-8">
+      <p class="text-lg text-slate-300">
+        {{ message|default:"No tienes permisos para ver esta página." }}
+      </p>
+      {% if exception %}
+        <p class="text-sm text-red-300 mt-2 italic">({{ exception }})</p>
+      {% endif %}
+    </div>
+
+    <a href="{% url 'index' %}" class="btn btn-primary px-8">Volver al Inicio</a>
+  </div>
+</section>
+{% endblock %}

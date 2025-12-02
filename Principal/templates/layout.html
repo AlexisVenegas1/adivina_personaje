@@ -4,89 +4,164 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}Web de Adivinanzas{% endblock %}</title>
+  <title>{% block title %}{{ GLOBAL_CONFIG.titulo_web|default:"Web de Adivinanzas" }}{% endblock %}</title>
 
-  <!-- Tailwind + Fuente -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- CSS del sitio -->
   <link rel="stylesheet" href="{% static 'site.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="font-[Poppins] bg-slate-950 text-slate-100">
+<body class="font-[Poppins] bg-slate-950 text-slate-100 flex flex-col min-h-screen">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur border-b border-white/10">
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-white/10">
+    
+    {% if request.session.user_rol == 'NORMAL' or not user.is_authenticated %}
+    <div class="bg-gradient-to-r from-blue-900 to-slate-900 border-b border-blue-500/30 p-2 text-center relative group">
+      <p class="text-xs md:text-sm text-blue-200">
+        📢 <strong>Anuncio:</strong> ¡Compra la figura de Goku Ultra Instinto con 20% de descuento! 
+        <a href="#" class="underline hover:text-white">Ver tienda</a>
+      </p>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 hidden sm:block">
+        <a href="{% url 'vip_info' %}" class="text-[10px] bg-yellow-500/20 text-yellow-300 px-2 py-1 rounded border border-yellow-500/30 hover:bg-yellow-500/40 transition">
+          Quitar anuncios (Hazte VIP)
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
     <nav class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <a href="{% url 'index' %}" class="text-orange-400 font-extrabold text-xl tracking-wide">
-        Web de Adivinanzas
+      <a href="{% url 'index' %}" class="text-orange-400 font-extrabold text-xl tracking-wide flex items-center gap-3">
+        {% if GLOBAL_CONFIG.logo %}
+            <img src="{{ GLOBAL_CONFIG.logo.url }}" alt="Logo" class="h-8 w-auto object-contain">
+        {% else %}
+            <span class="text-2xl">🐉</span> 
+        {% endif %}
+        
+        <span>{{ GLOBAL_CONFIG.titulo_web|default:"Web de Adivinanzas" }}</span>
       </a>
 
       {% url 'index' as index_url %}
-      <ul class="hidden md:flex items-center gap-6 text-sm">
-        <li><a href="{{ index_url }}#inicio"   class="nav-link nav-anchor">Inicio</a></li>
-        <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor">Juegos</a></li>
-        <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor">Quiénes somos</a></li>
-        <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor">Contacto</a></li>
+      <ul class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="{{ index_url }}#inicio" class="nav-link transition">Inicio</a></li>
+        <li><a href="{{ index_url }}#juegos" class="nav-link transition">Juegos</a></li>
+        
+        {% if request.session.user_rol != 'VIP' and request.session.user_rol != 'ADMIN' %}
+        <li>
+            <a href="{% url 'vip_info' %}" class="text-yellow-400 hover:text-yellow-300 transition flex items-center gap-1 font-bold animate-pulse">
+                <span class="text-lg">👑</span> Hazte VIP
+            </a>
+        </li>
+        {% endif %}
       </ul>
 
-      <!-- Zona derecha (estado + acciones) -->
-      <div class="hidden md:flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-4">
         {% if user.is_authenticated %}
-          <span class="hud-pill text-xs md:text-sm">
-            Conectado: <span class="font-semibold text-orange-300">{{ user.username }}</span>
-          </span>
-          <a href="{% url 'logout' %}" class="btn btn-ghost">Cerrar sesión</a>
+          
+          <div class="relative group">
+            <button class="flex items-center gap-3 focus:outline-none">
+              <div class="text-right hidden lg:block">
+                <p class="text-sm font-bold text-white leading-none">{{ user.username }}</p>
+                <p class="text-[10px] text-orange-400 uppercase font-bold tracking-wider mt-1">
+                  {{ request.session.user_rol|default:"JUGADOR" }}
+                </p>
+              </div>
+
+              <div class="relative">
+                <img src="{% static request.session.user_avatar|default:'dragonball/placeholder.png' %}" 
+                     alt="{{ user.username }} avatar"
+                     class="w-10 h-10 rounded-full object-cover transition-colors
+                            {% if request.session.user_rol == 'VIP' %}
+                              border-2 border-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.6)]
+                            {% else %}
+                              border-2 border-white/10 group-hover:border-orange-500
+                            {% endif %}">
+                {% if request.session.user_rol == 'VIP' %}
+                  <span class="absolute -top-2 -right-1 text-xs">👑</span>
+                {% endif %}
+              </div>
+
+            </button>
+
+            <div class="absolute right-0 top-full mt-2 w-48 bg-slate-900 border border-slate-700 rounded-xl shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right z-50">
+              <div class="py-1">
+                <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 hover:text-white">
+                  ⚙️ Configurar cuenta
+                </a>
+                {% if request.session.user_rol == 'ADMIN' %}
+                <a href="{% url 'dashboard_admin' %}" class="block px-4 py-2 text-sm text-orange-400 hover:bg-slate-800 hover:text-orange-300">
+                  🛡️ Panel Admin
+                </a>
+                {% endif %}
+                <div class="border-t border-slate-700 my-1"></div>
+                <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-red-400 hover:bg-slate-800 hover:text-red-300">
+                  Cerrar sesión
+                </a>
+              </div>
+            </div>
+          </div>
+
         {% else %}
-          <a href="{% url 'login' %}" class="btn btn-ghost">Iniciar sesión</a>
-          <a href="{% url 'register' %}" class="btn btn-primary">Crear cuenta</a>
+          <a href="{% url 'login' %}" class="btn btn-ghost text-sm">Iniciar sesión</a>
+          <a href="{% url 'register' %}" class="btn btn-primary text-sm">Crear cuenta</a>
         {% endif %}
       </div>
 
-      <!-- Mobile -->
-      <button id="btn-menu" class="md:hidden p-2 rounded-lg bg-white/5 border border-white/10">
-        ☰
-      </button>
+      <button id="btn-menu" class="md:hidden p-2 text-white text-2xl">☰</button>
     </nav>
 
-    <!-- Mobile menu -->
-    <div id="mobile-menu" class="md:hidden hidden border-t border-white/10">
-      <ul class="px-4 py-3 space-y-2 text-sm">
-        <li><a href="{{ index_url }}#inicio"   class="nav-link nav-anchor block py-2">Inicio</a></li>
-        <li><a href="{{ index_url }}#juegos"   class="nav-link nav-anchor block py-2">Juegos</a></li>
-        <li><a href="{{ index_url }}#quienes"  class="nav-link nav-anchor block py-2">Quiénes somos</a></li>
-        <li><a href="{{ index_url }}#contacto" class="nav-link nav-anchor block py-2">Contacto</a></li>
-
-        <li class="pt-2 border-t border-white/10">
-          {% if user.is_authenticated %}
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-slate-300 text-xs">Conectado: <b class="text-orange-300">{{ user.username }}</b></span>
-            </div>
-            <a href="{% url 'logout' %}" class="btn btn-ghost w-full">Cerrar sesión</a>
-          {% else %}
-            <div class="flex gap-2">
-              <a href="{% url 'login' %}" class="btn btn-ghost w-full">Iniciar sesión</a>
-              <a href="{% url 'register' %}" class="btn btn-primary w-full">Crear cuenta</a>
-            </div>
-          {% endif %}
-        </li>
-      </ul>
+    <div id="mobile-menu" class="md:hidden hidden bg-slate-900 border-t border-white/10 absolute left-0 right-0 top-full p-4 space-y-3 shadow-xl">
+        <a href="{{ index_url }}#inicio" class="block nav-link">Inicio</a>
+        <a href="{{ index_url }}#juegos" class="block nav-link">Juegos</a>
+        {% if request.session.user_rol != 'VIP' and request.session.user_rol != 'ADMIN' %}
+          <a href="{% url 'vip_info' %}" class="block text-yellow-400 font-bold">👑 Hazte VIP</a>
+        {% endif %}
+        <div class="border-t border-white/10 pt-2 mt-2">
+            {% if user.is_authenticated %}
+                <p class="text-slate-400 text-sm mb-2">Hola, {{ user.username }}</p>
+                <a href="{% url 'logout' %}" class="block text-red-400">Cerrar sesión</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="block text-white mb-2">Iniciar sesión</a>
+                <a href="{% url 'register' %}" class="block text-orange-400">Crear cuenta</a>
+            {% endif %}
+        </div>
     </div>
   </header>
 
-  <!-- Mensajes globales -->
   <div class="max-w-6xl mx-auto px-4 mt-4 flash-container">
     {% include "includes/messages.html" %}
   </div>
 
-  <main>
-    {% block content %}{% endblock %}
+  <main class="flex-grow">
+    {% if GLOBAL_CONFIG.modo_mantenimiento and request.session.user_rol != 'ADMIN' and '/login/' not in request.path %}
+      
+      <section class="min-h-[60vh] flex flex-col items-center justify-center text-center px-4 animate-pulse">
+        <div class="text-6xl mb-6">🚧</div>
+        <h1 class="text-4xl font-bold text-orange-500 mb-2">Sitio en Mantenimiento</h1>
+        <p class="text-slate-400 text-lg max-w-md">Estamos aplicando mejoras importantes en la plataforma. Por favor, vuelve en unos minutos.</p>
+        
+        <div class="mt-8">
+            <a href="{% url 'login' %}" class="text-sm text-slate-600 hover:text-slate-400 underline transition">
+                Acceso Administrativo
+            </a>
+        </div>
+      </section>
+
+    {% else %}
+      {% block content %}{% endblock %}
+    {% endif %}
   </main>
 
-  <footer class="mt-16 border-t border-white/10">
-    <div class="max-w-6xl mx-auto px-4 py-8 text-sm text-slate-400">
-      <p>© {% now "Y" %} Web de Adivinanzas. Hecho con ❤️ y mucha energía saiyajin.</p>
+  <footer class="mt-16 border-t border-white/10 bg-slate-900/50">
+    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400">
+      
+      <p>© {% now "Y" %} {{ GLOBAL_CONFIG.titulo_web|default:"Web de Adivinanzas" }}. Hecho con ❤️.</p>
+      
+      <div class="flex gap-6">
+        <a href="{% url 'terms' %}" class="hover:text-orange-400 transition-colors">Términos y Condiciones</a>
+        <a href="{% url 'privacy' %}" class="hover:text-orange-400 transition-colors">Política de Privacidad</a>
+      </div>
+
     </div>
   </footer>
 
@@ -96,10 +171,9 @@
     const mobile = document.getElementById('mobile-menu');
     if (btnMenu && mobile) {
       btnMenu.addEventListener('click', () => mobile.classList.toggle('hidden'));
-      mobile.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobile.classList.add('hidden')));
     }
 
-    // Navegación a anclas: si estamos en el index, scrollea; si no, navega.
+    // Navegación a anclas
     const homePath = "{% url 'index' %}";
     document.querySelectorAll('a.nav-anchor').forEach(a => {
       a.addEventListener('click', (e) => {
